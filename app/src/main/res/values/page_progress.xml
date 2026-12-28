@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_page_progress">Book position %1$s</string>
+    <string name="book_page_progress_estimated">Book position %1$s (estimated)</string>
+    <string name="book_pages_counting">Indexing book: %1$d / %2$d chapters</string>
+    <string name="book_pages_waiting">Waiting for page layout</string>
+    <string name="book_pages_failed">Indexing failed. Reopen this menu to retry</string>
+    <string name="book_page_jump_title">Page jump</string>
+    <string name="book_page_jump_confirm">Jump to book position %1$s?</string>
+</resources>

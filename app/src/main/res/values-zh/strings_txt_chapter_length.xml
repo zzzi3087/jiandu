@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="txt_default_chapter_length">每章目标长度（字符）</string>
+    <string name="txt_default_chapter_length_help" formatted="false">全局设置，默认 3500，范围 100–100000。按字符计数（含空白和换行），优先在目标长度前 20% 内的行末分章；超长单行按目标长度拆分，CRLF 不拆开时可多 1 字符。保存后选择默认分章规则并确认以重建目录。</string>
+    <string name="txt_default_chapter_length_error">请输入 %1$d–%2$d 之间的整数</string>
+</resources>

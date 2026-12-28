@@ -1,0 +1,133 @@
+package io.legado.app.ui.book.searchContent
+
+import android.text.Spanned
+import androidx.core.text.HtmlCompat
+import io.legado.app.help.config.AppConfig
+
+data class SearchResult(
+    val resultCount: Int = 0,
+    val resultCountWithinChapter: Int = 0,
+    val resultText: String = "",
+    val chapterTitle: String = "",
+    val query: String = "",
+    val pageSize: Int = 0,
+    val chapterIndex: Int = 0,
+    val pageIndex: Int = 0,
+    val queryIndexInResult: Int = 0,
+    val queryIndexInChapter: Int = 0,
+    val isRegex: Boolean = false,
+    val resultTextCutStart: Boolean = false,
+    val resultTextCutEnd: Boolean = false
+) {
+    fun getHtmlCompat(
+        textColor: String,
+        accentColor: String,
+        includeChapterTitle: Boolean = true
+    ): Spanned {
+        if (query.isNotBlank()) {
+            if (isRegex) { // 正则表达式高亮处理
+                try {
+                    var match = Regex(query).find(resultText, 20)
+                    if (match == null) {
+                        match = Regex(query).find(resultText)
+                    }
+                    if (match != null) {
+                        return buildHtml(
+                            textColor, accentColor, includeChapterTitle,
+                            resultText.take(match.range.first),
+                            match.value,
+                            resultText.substring(match.range.last + 1)
+                        )
+                    } else {
+                        return getNormalHtml(textColor)
+                    }
+                } catch (e: Exception) {
+                    return getNormalHtml(textColor)
+                }
+            } else {
+                // 普通搜索高亮
+                //在20个字符之后查找，因为展示内容在getResultAndQueryIndex的时候左右移动20个字符
+                var queryIndexInSurrounding = resultText.indexOf(query, 20)
+                if (queryIndexInSurrounding < 0) {
+                    queryIndexInSurrounding = resultText.indexOf(query)
+                }
+                if (queryIndexInSurrounding >= 0) {
+                    return buildHtml(
+                        textColor, accentColor, includeChapterTitle,
+                        resultText.take(queryIndexInSurrounding),
+                        query,
+                        resultText.substring(queryIndexInSurrounding + query.length)
+                    )
+                } else {
+                    return getNormalHtml(textColor)
+                }
+            }
+        } else {
+            return getNormalHtml(textColor)
+        }
+    }
+
+    private fun buildHtml(
+        textColor: String,
+        accentColor: String,
+        includeChapterTitle: Boolean,
+        leftString: String,
+        matchedText: String,
+        rightString: String
+    ): Spanned {
+        val prefix = if (resultTextCutStart) "…" else ""
+        val suffix = if (resultTextCutEnd) "…" else ""
+        val left = leftString.normalizeSnippet()
+        val right = rightString.normalizeSnippet()
+        // 检查是否为墨水屏模式
+        val html = if (AppConfig.isEInkMode) {
+            // 墨水屏模式：使用下划线
+            buildString {
+                if (includeChapterTitle) {
+                    append("<u>${chapterTitle}</u>")
+                    append("<br>")
+                }
+                append(prefix)
+                append(left)
+                append("<u>${matchedText}</u>")
+                append(right)
+                append(suffix)
+            }
+        } else {
+            // 普通模式：使用颜色
+            buildString {
+                if (includeChapterTitle) {
+                    append(chapterTitle.colorTextForHtml(accentColor))
+                    append("<br>")
+                }
+                append(prefix.colorTextForHtml(textColor))
+                append(left.colorTextForHtml(textColor))
+                append(matchedText.colorTextForHtml(accentColor))
+                append(right.colorTextForHtml(textColor))
+                append(suffix.colorTextForHtml(textColor))
+            }
+        }
+        return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY)
+    }
+
+    private fun getNormalHtml(textColor: String): Spanned {
+        val text = resultText.normalizeSnippet()
+        val html = if (AppConfig.isEInkMode) {
+            text
+        } else {
+            text.colorTextForHtml(textColor)
+        }
+        return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY)
+    }
+
+    private fun String.colorTextForHtml(textColor: String) =
+        "<font color=#${textColor}>$this</font>"
+
+    private fun String.normalizeSnippet(): String =
+        if (contains(Regex("[\\u4e00-\\u9fff]"))) {
+            replace(Regex("[\\s\\u3000]+"), "")
+        } else {
+            replace(Regex("\\s+"), " ")
+        }
+
+}

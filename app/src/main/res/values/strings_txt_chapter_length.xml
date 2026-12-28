@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="txt_default_chapter_length">Chapter length target (characters)</string>
+    <string name="txt_default_chapter_length_help" formatted="false">Global setting. Default 3500, range 100–100000. Counts characters including whitespace and line breaks, prefers a line end within the last 20% of the target; a single very long line is split at the target; CRLF may add one character. After saving, select Default chapter rule and confirm to rebuild the TOC.</string>
+    <string name="txt_default_chapter_length_error">Enter an integer between %1$d and %2$d</string>
+</resources>

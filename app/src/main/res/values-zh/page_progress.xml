@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_page_progress">全书位置 %1$s</string>
+    <string name="book_page_progress_estimated">全书位置 %1$s（估算）</string>
+    <string name="book_pages_counting">正在统计全书位置：%1$d / %2$d 章</string>
+    <string name="book_pages_waiting">等待正文排版</string>
+    <string name="book_pages_failed">全书位置统计失败，重新打开菜单可重试</string>
+    <string name="book_page_jump_title">页面跳转确认</string>
+    <string name="book_page_jump_confirm">跳转至全书位置 %1$s？</string>
+</resources>

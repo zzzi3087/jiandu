@@ -1,0 +1,23 @@
+package io.legado.app.ui.widget.text
+
+import android.content.Context
+import android.util.AttributeSet
+import com.google.android.material.textfield.TextInputLayout
+import io.legado.app.lib.theme.Selector
+import io.legado.app.lib.theme.ThemeStore
+import io.legado.app.lib.theme.secondaryTextColor
+import io.legado.app.help.config.AppConfig
+
+class TextInputLayout(context: Context, attrs: AttributeSet?) : TextInputLayout(context, attrs) {
+
+    init {
+        if (!isInEditMode) {
+            defaultHintTextColor =
+                Selector.colorBuild()
+                    .setDefaultColor(if (AppConfig.isEInkMode) ThemeStore.accentColor(context) else context.secondaryTextColor)
+                    .setFocusedColor(ThemeStore.accentColor(context))
+                    .create()
+        }
+    }
+
+}
