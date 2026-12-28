@@ -267,23 +267,21 @@ abstract class AppDatabase : RoomDatabase() {
                         Triple("中文左单引号转直角引号", "‘", "『"),
                         Triple("中文右单引号转直角引号", "’", "』")
                     )
-                    quoteRules.forEachIndexed { idx, (name, pattern, replacement) ->
-                        val values = ContentValues().apply {
-                            put("id", baseId + idx)
-                            put("name", name)
-                            put("group", "内置")
-                            put("pattern", pattern)
-                            put("replacement", replacement)
-                            put("scopeTitle", 1)
-                            put("scopeContent", 1)
-                            put("isEnabled", 1)
-                            put("isRegex", 0)
-                            put("timeoutMillisecond", 3000L)
-                            put("sortOrder", idx)
+                    runCatching {
+                        quoteRules.forEachIndexed { idx, (name, pattern, replacement) ->
+                            db.execSQL(
+                                """
+                                INSERT OR IGNORE INTO replace_rules
+                                (id, name, `group`, pattern, replacement, scopeTitle, scopeContent, isEnabled, isRegex, timeoutMillisecond, sortOrder)
+                                VALUES (?, ?, ?, ?, ?, 1, 1, 1, 0, 3000, ?)
+                                """.trimIndent(),
+                                arrayOf(baseId + idx, name, "内置", pattern, replacement, idx)
+                            )
                         }
-                        db.insert("replace_rules", SQLiteDatabase.CONFLICT_IGNORE, values)
+                        appCtx.putPrefBoolean("initQuoteReplaceRules", true)
+                    }.onFailure {
+                        Log.e("AppDatabaseCallback", "initQuoteReplaceRules failed", it)
                     }
-                    appCtx.putPrefBoolean("initQuoteReplaceRules", true)
                 }
             }
         }

@@ -63,12 +63,12 @@ class MainSubActivity : BaseActivity<ActivityFragmentContainerBinding>() {
         }
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+    override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == android.R.id.home) {
             onBackPressedDispatcher.onBackPressed()
             return true
         }
-        return super.onOptionsItemSelected(item)
+        return super.onCompatOptionsItemSelected(item)
     }
 
 }
