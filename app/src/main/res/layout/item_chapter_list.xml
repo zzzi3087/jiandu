@@ -7,11 +7,11 @@
     android:layout_height="wrap_content"
     android:background="?android:attr/selectableItemBackground"
     android:focusable="false"
-    android:minHeight="40dp"
-    android:paddingStart="16dp"
-    android:paddingTop="6dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="6dp">
+    android:minHeight="44dp"
+    android:paddingStart="18dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="10dp">
 
     <ImageView
         android:id="@+id/iv_locked"
@@ -34,10 +34,12 @@
         android:layout_height="wrap_content"
         android:singleLine="true"
         android:textColor="@color/primaryText"
-        android:textSize="16sp"
+        android:textSize="15sp"
+        app:layout_constraintBottom_toTopOf="@+id/tv_tag"
         app:layout_constraintEnd_toStartOf="@+id/iv_checked"
         app:layout_constraintStart_toEndOf="@+id/iv_locked"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
         tools:text="标题" />
 
     <TextView
@@ -50,6 +52,7 @@
         android:textColor="@color/secondaryText"
         android:textSize="12sp"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/iv_locked"
         app:layout_constraintTop_toBottomOf="@+id/tv_chapter_name"
         tools:ignore="RtlSymmetry"
@@ -65,6 +68,7 @@
         android:textColor="@color/secondaryText"
         android:textSize="12sp"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/tv_tag"
         app:layout_constraintTop_toBottomOf="@+id/tv_chapter_name"
         tools:text="10字"

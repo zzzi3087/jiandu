@@ -6,9 +6,9 @@
     android:layout_height="wrap_content"
     android:background="?android:attr/selectableItemBackground"
     android:focusable="false"
-    android:paddingStart="16dp"
-    android:paddingTop="10dp"
-    android:paddingEnd="16dp"
+    android:paddingStart="18dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="18dp"
     android:paddingBottom="10dp">
 
     <TextView
@@ -26,7 +26,10 @@
         android:id="@+id/tv_search_result"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:includeFontPadding="false"
+        android:maxLines="3"
+        android:paddingTop="2dp"
         android:textColor="@color/primaryText"
         android:textSize="15sp"
         app:layout_constraintLeft_toLeftOf="parent"

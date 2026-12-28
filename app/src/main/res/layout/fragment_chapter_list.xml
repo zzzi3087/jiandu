@@ -18,6 +18,7 @@
         android:id="@+id/ll_chapter_base_info"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:alpha="0.72"
         android:background="@android:color/transparent"
         android:elevation="0dp"
         android:gravity="center_vertical"
@@ -29,7 +30,7 @@
         <TextView
             android:id="@+id/tv_current_chapter_info"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="28dp"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:ellipsize="middle"
@@ -38,12 +39,12 @@
             android:paddingRight="8dp"
             android:singleLine="true"
             android:textColor="@color/secondaryText"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/iv_chapter_top"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="32dp"
+            android:layout_height="28dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/go_to_top"
             android:src="@drawable/ic_arrow_drop_up"
@@ -53,8 +54,8 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/iv_chapter_bottom"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="32dp"
+            android:layout_height="28dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/go_to_bottom"
             android:src="@drawable/ic_arrow_drop_down"

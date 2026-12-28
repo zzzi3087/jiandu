@@ -688,7 +688,7 @@
     <string name="title_left">靠左</string>
     <string name="title_center">居中</string>
     <string name="title_hide">隐藏</string>
-    <string name="title_mixed">混排</string>
+    <string name="title_mixed">不分页</string>
     <string name="title_bold">标题加粗</string>
     <string name="add_to_group">加入分组</string>
     <string name="save_image">保存图片</string>

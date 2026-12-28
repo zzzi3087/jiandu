@@ -69,6 +69,7 @@ class TitleBar @JvmOverloads constructor(
     private val opaque: Boolean
 
     var titleStartAligned: Boolean = false
+    var showBottomDivider: Boolean = true
 
     init {
         val a = context.obtainStyledAttributes(
@@ -217,7 +218,7 @@ class TitleBar @JvmOverloads constructor(
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        if (!isInEditMode && !AppConfig.isEInkMode && !context.transparentNavBar) {
+        if (!isInEditMode && showBottomDivider && !AppConfig.isEInkMode && !context.transparentNavBar) {
             dividerPaint.color = context.getSecondaryTextColor(ColorUtils.isColorLight(context.primaryColor))
             dividerPaint.alpha = 45
             canvas.drawRect(0f, height - resources.displayMetrics.density * 0.5f, width.toFloat(), height.toFloat(), dividerPaint)

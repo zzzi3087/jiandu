@@ -12,7 +12,6 @@ import android.view.animation.AnimationUtils
 import android.widget.EditText
 import androidx.activity.viewModels
 import androidx.appcompat.widget.SearchView
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.allViews
 import androidx.lifecycle.lifecycleScope
@@ -34,11 +33,14 @@ import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.model.ReadBookPages
 import io.legado.app.ui.widget.recycler.UpLinearLayoutManager
 import io.legado.app.utils.ColorUtils
-import io.legado.app.utils.applyNavigationBarMargin
 import io.legado.app.utils.applyTint
+import io.legado.app.utils.getCompatColor
+import io.legado.app.utils.getCompatDrawable
+import io.legado.app.utils.gone
 import io.legado.app.utils.invisible
 import io.legado.app.utils.observeEvent
 import io.legado.app.utils.postEvent
+import io.legado.app.utils.setOnApplyWindowInsetsListenerCompat
 import io.legado.app.utils.showSoftInput
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 import io.legado.app.utils.visible
@@ -110,12 +112,18 @@ class SearchContentActivity :
             finish()
         }
         val initialTopMargin = (binding.sheet.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0
-        ViewCompat.setOnApplyWindowInsetsListener(binding.sheet) { v, insets ->
+        val initialBottomMargin = (binding.sheet.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
+        binding.sheet.setOnApplyWindowInsetsListenerCompat { v, insets ->
             val statusBarTop = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            val bottomInset = insets.getInsets(
+                WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime()
+            ).bottom
             (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
                 val targetTop = statusBarTop + initialTopMargin
-                if (lp.topMargin != targetTop) {
+                val targetBottom = bottomInset + initialBottomMargin
+                if (lp.topMargin != targetTop || lp.bottomMargin != targetBottom) {
                     lp.topMargin = targetTop
+                    lp.bottomMargin = targetBottom
                     v.layoutParams = lp
                 }
             }
@@ -124,6 +132,11 @@ class SearchContentActivity :
         binding.titleBar.apply {
             setBackgroundColor(Color.TRANSPARENT)
             elevation = 0f
+            showBottomDivider = false
+            val headerInk = getCompatColor(R.color.headerText)
+            toolbar.overflowIcon = getCompatDrawable(R.drawable.ic_more_horiz)?.mutate()?.apply {
+                setTint(headerInk)
+            }
         }
         binding.segmentBar.select(2)
         binding.segmentBar.onSegmentClick = { index ->
@@ -133,7 +146,6 @@ class SearchContentActivity :
                 finish()
             }
         }
-        binding.sheet.applyNavigationBarMargin(withInitialMargin = true)
         val bookUrl = intent.getStringExtra("bookUrl") ?: return
         val cached = SearchContentViewModel.getCache(bookUrl)
         val explicitWord = intent.getStringExtra("searchWord")?.takeIf { it.isNotBlank() }
@@ -301,6 +313,7 @@ class SearchContentActivity :
         viewModel.searchResultCounts = 0
         viewModel.lastQuery = query
         binding.llSearchBaseInfo.visibility = android.view.View.GONE
+        binding.refreshProgressBar.visible()
         binding.refreshProgressBar.isAutoLoading = true
         binding.fbStop.visible()
         searchJob = lifecycleScope.launch(IO) {
@@ -345,6 +358,7 @@ class SearchContentActivity :
             binding.tvCurrentSearchInfo.post {
                 binding.fbStop.invisible()
                 binding.refreshProgressBar.isAutoLoading = false
+                binding.refreshProgressBar.gone()
             }
         }
     }

@@ -12,7 +12,6 @@ import android.view.ViewGroup
 import android.view.animation.AnimationUtils
 import androidx.activity.viewModels
 import androidx.appcompat.widget.SearchView
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
@@ -34,10 +33,10 @@ import io.legado.app.ui.book.toc.rule.TxtTocRuleDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.utils.StartActivityContract
-import io.legado.app.utils.applyNavigationBarMargin
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.getCompatColor
 import io.legado.app.utils.getCompatDrawable
+import io.legado.app.utils.setOnApplyWindowInsetsListenerCompat
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 
@@ -128,12 +127,16 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(
         }
         binding.sheetScrim.setOnClickListener { finish() }
         val initialTopMargin = (binding.sheet.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0
-        ViewCompat.setOnApplyWindowInsetsListener(binding.sheet) { v, insets ->
+        val initialBottomMargin = (binding.sheet.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
+        binding.sheet.setOnApplyWindowInsetsListenerCompat { v, insets ->
             val statusBarTop = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            val navBarBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
             (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
                 val targetTop = statusBarTop + initialTopMargin
-                if (lp.topMargin != targetTop) {
+                val targetBottom = navBarBottom + initialBottomMargin
+                if (lp.topMargin != targetTop || lp.bottomMargin != targetBottom) {
                     lp.topMargin = targetTop
+                    lp.bottomMargin = targetBottom
                     v.layoutParams = lp
                 }
             }
@@ -143,9 +146,13 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(
             setBackgroundColor(Color.TRANSPARENT)
             elevation = 0f
             titleStartAligned = true
+            showBottomDivider = false
             setTitleTextAppearance(R.style.ToolbarTitleSpaced)
-            toolbar.setTitleTextColor(getCompatColor(R.color.headerText))
-            toolbar.overflowIcon = getCompatDrawable(R.drawable.ic_more_horiz)
+            val headerInk = getCompatColor(R.color.headerText)
+            toolbar.setTitleTextColor(headerInk)
+            toolbar.overflowIcon = getCompatDrawable(R.drawable.ic_more_horiz)?.mutate()?.apply {
+                setTint(headerInk)
+            }
         }
         val initialTab = intent.getIntExtra("initialTab", 0).coerceIn(0, 1)
         binding.viewPager.adapter = TabFragmentPageAdapter()
@@ -167,7 +174,6 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(
                 binding.viewPager.currentItem = index
             }
         }
-        binding.sheet.applyNavigationBarMargin(withInitialMargin = true)
         upTitle(initialTab)
         viewModel.bookData.observe(this) {
             menu?.setGroupVisible(R.id.menu_group_text, it.isLocalTxt)
@@ -198,6 +204,25 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(
         menuInflater.inflate(R.menu.book_toc, menu)
         this.menu = menu
         val search = menu.findItem(R.id.menu_search)
+        search.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                searchView?.post {
+                    searchView?.isIconified = false
+                    searchView?.requestFocus()
+                }
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                viewModel.searchKey = ""
+                if (binding.viewPager.currentItem == 1) {
+                    viewModel.startBookmarkSearch("")
+                } else {
+                    viewModel.startChapterListSearch("")
+                }
+                return true
+            }
+        })
         searchView = (search.actionView as SearchView).apply {
             applyTint(primaryTextColor)
             maxWidth = resources.displayMetrics.widthPixels
@@ -248,6 +273,11 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(
 
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.menu_search -> {
+                item.expandActionView()
+                return true
+            }
+
             R.id.menu_toc_regex -> showDialogFragment(
                 TxtTocRuleDialog(viewModel.bookData.value?.tocUrl)
             )

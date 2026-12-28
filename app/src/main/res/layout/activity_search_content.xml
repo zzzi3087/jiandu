@@ -17,10 +17,10 @@
         android:id="@+id/sheet"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="32dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="20dp"
+        android:layout_marginStart="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="24dp"
         android:background="@drawable/bg_paper_sheet"
         android:clipToOutline="true">
 
@@ -28,15 +28,19 @@
             android:id="@+id/title_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            app:contentInsetEndWithActions="0dp"
+            app:contentInsetLeft="0dp"
+            app:contentInsetRight="0dp"
             app:contentLayout="@layout/view_search"
-            app:contentInsetRight="24dp"
             app:displayHomeAsUp="false"
+            app:fitStatusBar="false"
             app:layout_constraintTop_toTopOf="parent" />
 
         <io.legado.app.ui.widget.anima.RefreshProgressBar
             android:id="@+id/refresh_progress_bar"
             android:layout_width="match_parent"
             android:layout_height="2dp"
+            android:visibility="gone"
             app:layout_constraintTop_toBottomOf="@id/title_bar" />
 
         <io.legado.app.ui.widget.recycler.scroller.FastScrollRecyclerView
@@ -51,14 +55,16 @@
         <LinearLayout
             android:id="@+id/ll_search_base_info"
             android:layout_width="match_parent"
-            android:layout_height="30dp"
+            android:layout_height="26dp"
+            android:alpha="0.72"
             android:background="@android:color/transparent"
             android:elevation="0dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="8dp"
             android:paddingRight="8dp"
-            app:layout_constraintBottom_toTopOf="@+id/segment_divider">
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@+id/segment_bar_container">
 
             <TextView
                 android:id="@+id/tv_current_search_info"
@@ -72,7 +78,7 @@
                 android:paddingRight="8dp"
                 android:singleLine="true"
                 android:textColor="@color/secondaryText"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <Space
                 android:layout_width="20dp"
@@ -101,13 +107,6 @@
                 tools:ignore="UnusedAttribute" />
         </LinearLayout>
 
-        <View
-            android:id="@+id/segment_divider"
-            android:layout_width="match_parent"
-            android:layout_height="0.5dp"
-            android:background="@color/divider"
-            app:layout_constraintBottom_toTopOf="@+id/segment_bar_container" />
-
         <FrameLayout
             android:id="@+id/segment_bar_container"
             android:layout_width="match_parent"
@@ -118,10 +117,10 @@
                 android:id="@+id/segment_bar"
                 android:layout_width="match_parent"
                 android:layout_height="36dp"
-                android:layout_marginStart="40dp"
+                android:layout_marginStart="36dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="40dp"
-                android:layout_marginBottom="8dp">
+                android:layout_marginEnd="36dp"
+                android:layout_marginBottom="10dp">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="0dp"

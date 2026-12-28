@@ -448,7 +448,7 @@ object ReadBook : CoroutineScope by MainScope() {
                     durChapterIndex,
                     upContent,
                     resetPageOffset = false,
-                    allowNextContinuation = false
+                    allowNextContinuation = true
                 )
             } else if (upContent && upContentInPlace) {
                 callBack?.upContent()
@@ -457,7 +457,7 @@ object ReadBook : CoroutineScope by MainScope() {
                 durChapterIndex.minus(1),
                 upContent,
                 false,
-                allowNextContinuation = !ReadBookConfig.isMixedTitle || curTextChapter?.startContinuation != null
+                allowNextContinuation = true
             )
             saveRead()
             callBack?.upMenuView()
@@ -596,7 +596,7 @@ object ReadBook : CoroutineScope by MainScope() {
         loadContent(
             durChapterIndex - 1,
             resetPageOffset = resetPageOffset,
-            allowNextContinuation = !ReadBookConfig.isMixedTitle
+            allowNextContinuation = true
         )
     }
 
@@ -620,7 +620,7 @@ object ReadBook : CoroutineScope by MainScope() {
         if (prevTextChapter == null) {
             loadContent(
                 durChapterIndex - 1,
-                allowNextContinuation = !ReadBookConfig.isMixedTitle || curTextChapter?.startContinuation != null
+                allowNextContinuation = true
             )
         }
     }
@@ -794,11 +794,7 @@ object ReadBook : CoroutineScope by MainScope() {
         } else {
             null
         }
-        val effectiveAllowNext = if (chapter.index < durChapterIndex && ReadBookConfig.isMixedTitle) {
-            allowNextContinuation && curTextChapter?.startContinuation != null
-        } else {
-            allowNextContinuation
-        }
+        val effectiveAllowNext = allowNextContinuation
         val job = Coroutine.async(this, start = CoroutineStart.LAZY) {
             val contentProcessor = ContentProcessor.get(book.name, book.origin)
             val displayTitle = chapter.getDisplayTitle(
@@ -863,6 +859,12 @@ object ReadBook : CoroutineScope by MainScope() {
                         }
                         if (upContent) callBack?.upContent(offset, resetPageOffset)
                     }
+                    val cur = curTextChapter
+                    if (ReadBookConfig.isMixedTitle && cur != null && cur.isCompleted &&
+                        cur.nextContinuation == null && chapter.index == durChapterIndex + 1
+                    ) {
+                        loadContent(durChapterIndex, upContent = upContent, resetPageOffset = false)
+                    }
                 }
             }
 
@@ -923,11 +925,7 @@ object ReadBook : CoroutineScope by MainScope() {
         } else {
             null
         }
-        val effectiveAllowNext = if (chapter.index < durChapterIndex && ReadBookConfig.isMixedTitle) {
-            allowNextContinuation && curTextChapter?.startContinuation != null
-        } else {
-            allowNextContinuation
-        }
+        val effectiveAllowNext = allowNextContinuation
         kotlin.runCatching {
             val contentProcessor = ContentProcessor.get(book.name, book.origin)
             val displayTitle = chapter.getDisplayTitle(

@@ -2,16 +2,10 @@ package io.legado.app.ui.book.toc
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
 import android.os.Bundle
 import android.view.View
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import io.legado.app.R
 import io.legado.app.base.VMBaseFragment
@@ -64,61 +58,13 @@ class BookmarkFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmark
         binding.recyclerView.setEdgeEffectColor(primaryColor)
         binding.recyclerView.layoutManager = mLayoutManager
         binding.recyclerView.adapter = adapter
-        val deleteBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#C94A4A")
-        }
-        val deleteIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_outline_delete)?.mutate()?.apply {
-            setTint(Color.WHITE)
-        }
-        val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
-            override fun onMove(
-                recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                target: RecyclerView.ViewHolder
-            ) = false
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                val pos = viewHolder.bindingAdapterPosition
-                val bookmark = adapter.getItem(pos) ?: return
-                lifecycleScope.launch(IO) {
-                    appDb.bookmarkDao.delete(bookmark)
+        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    adapter.closeOpened(animate = true)
                 }
-            }
-
-            override fun onChildDraw(
-                c: Canvas,
-                recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                dX: Float,
-                dY: Float,
-                actionState: Int,
-                isCurrentlyActive: Boolean
-            ) {
-                val itemView = viewHolder.itemView
-                if (dX < 0) {
-                    val rect = RectF(
-                        itemView.right + dX,
-                        itemView.top.toFloat(),
-                        itemView.right.toFloat(),
-                        itemView.bottom.toFloat()
-                    )
-                    c.drawRect(rect, deleteBgPaint)
-                    deleteIcon?.let { icon ->
-                        val iconSize = icon.intrinsicHeight.coerceAtLeast(24)
-                        val iconTop = itemView.top + (itemView.height - iconSize) / 2
-                        val iconMargin = (24 * resources.displayMetrics.density).toInt()
-                        val iconRight = itemView.right - iconMargin
-                        val iconLeft = iconRight - iconSize
-                        if (itemView.right + dX < iconRight) {
-                            icon.setBounds(iconLeft, iconTop, iconRight, iconTop + iconSize)
-                            icon.draw(c)
-                        }
-                    }
-                }
-                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
             }
         })
-        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
     }
 
     override fun upBookmark(searchKey: String?) {
@@ -159,6 +105,12 @@ class BookmarkFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmark
 
     override fun onLongClick(bookmark: Bookmark, pos: Int) {
         showDialogFragment(BookmarkDialog(bookmark, pos))
+    }
+
+    override fun onDelete(bookmark: Bookmark) {
+        lifecycleScope.launch(IO) {
+            appDb.bookmarkDao.delete(bookmark)
+        }
     }
 
 }
