@@ -3,6 +3,7 @@ package io.legado.app.ui.book.toc
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
@@ -108,15 +109,28 @@ class BookmarkAdapter(context: Context, val callback: Callback) :
 
     @SuppressLint("ClickableViewAccessibility")
     override fun registerListener(holder: ItemViewHolder, binding: ItemBookmarkBinding) {
+        val minFlingVelocity = 140.dpToPx().toFloat()
+        val horizSlop = (touchSlop * 0.6f).coerceAtLeast(8f)
         var downX = 0f
         var downY = 0f
         var startTx = 0f
         var dragging = false
+        var velocityTracker: VelocityTracker? = null
+        fun addMovement(event: MotionEvent) {
+            val tracker = velocityTracker ?: return
+            val copy = MotionEvent.obtain(event)
+            copy.offsetLocation(event.rawX - event.x, event.rawY - event.y)
+            tracker.addMovement(copy)
+            copy.recycle()
+        }
         binding.contentLayout.setOnTouchListener { v, event ->
             val item = getItem(holder.layoutPosition) ?: return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     v.animate().cancel()
+                    velocityTracker?.recycle()
+                    velocityTracker = VelocityTracker.obtain()
+                    addMovement(event)
                     downX = event.rawX
                     downY = event.rawY
                     startTx = v.translationX
@@ -125,18 +139,21 @@ class BookmarkAdapter(context: Context, val callback: Callback) :
                 }
 
                 MotionEvent.ACTION_MOVE -> {
+                    addMovement(event)
                     val dx = event.rawX - downX
                     val dy = event.rawY - downY
                     val canSwipe = dx < 0f || startTx < -1f
-                    if (!dragging && canSwipe && abs(dx) > touchSlop && abs(dx) > abs(dy)) {
+                    if (!dragging && canSwipe && abs(dx) > horizSlop && abs(dx) > abs(dy) * 1.1f) {
                         dragging = true
                         if (openedContentView !== v) {
                             closeOpened(animate = true)
                         }
                         v.parent?.requestDisallowInterceptTouchEvent(true)
+                        v.cancelLongPress()
                         v.isPressed = false
                     }
                     if (dragging) {
+                        v.parent?.requestDisallowInterceptTouchEvent(true)
                         v.translationX = (startTx + dx).coerceIn(-deleteWidthPx, 0f)
                         true
                     } else {
@@ -145,10 +162,22 @@ class BookmarkAdapter(context: Context, val callback: Callback) :
                 }
 
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    addMovement(event)
+                    val vx = velocityTracker?.let {
+                        it.computeCurrentVelocity(1000)
+                        it.xVelocity
+                    } ?: 0f
+                    velocityTracker?.recycle()
+                    velocityTracker = null
                     if (dragging) {
                         dragging = false
                         v.parent?.requestDisallowInterceptTouchEvent(false)
-                        if (v.translationX < -deleteWidthPx * 0.35f) {
+                        val shouldOpen = when {
+                            vx < -minFlingVelocity -> true
+                            vx > minFlingVelocity -> false
+                            else -> v.translationX < -deleteWidthPx * 0.22f
+                        }
+                        if (shouldOpen) {
                             openRow(v, item)
                         } else {
                             if (openedContentView === v) {
