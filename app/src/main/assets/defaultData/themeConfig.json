@@ -1,6 +1,6 @@
 [
   {
-    "themeName": "纸白",
+    "themeName": "白天",
     "isNightTheme": false,
     "primaryColor": "#EDEBE2",
     "accentColor": "#B34747",
@@ -8,11 +8,27 @@
     "bottomBackground": "#E9E6DD"
   },
   {
+    "themeName": "日落",
+    "isNightTheme": false,
+    "primaryColor": "#E9E2D3",
+    "accentColor": "#B34747",
+    "backgroundColor": "#E9E2D3",
+    "bottomBackground": "#E3DCCB"
+  },
+  {
     "themeName": "夜间",
     "isNightTheme": true,
-    "primaryColor": "#424242",
+    "primaryColor": "#2E2E2E",
     "accentColor": "#C96C6C",
-    "backgroundColor": "#424242",
-    "bottomBackground": "#383838"
+    "backgroundColor": "#2E2E2E",
+    "bottomBackground": "#262626"
+  },
+  {
+    "themeName": "黑色",
+    "isNightTheme": true,
+    "primaryColor": "#000000",
+    "accentColor": "#C96C6C",
+    "backgroundColor": "#000000",
+    "bottomBackground": "#000000"
   }
 ]
