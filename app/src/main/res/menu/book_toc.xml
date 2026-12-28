@@ -48,6 +48,11 @@
             android:title="@string/load_word_count"
             app:showAsAction="never" />
 
+        <item
+            android:id="@+id/menu_toc_text_size"
+            android:title="@string/toc_text_size"
+            app:showAsAction="never" />
+
     </group>
 
     <group
@@ -62,6 +67,11 @@
         <item
             android:id="@+id/menu_export_md"
             android:title="@string/export_md"
+            app:showAsAction="never" />
+
+        <item
+            android:id="@+id/menu_bookmark_text_size"
+            android:title="@string/bookmark_text_size"
             app:showAsAction="never" />
 
     </group>

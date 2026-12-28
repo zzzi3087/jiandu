@@ -80,6 +80,10 @@ class TocViewModel(application: Application) : BaseViewModel(application) {
         chapterListCallBack?.upAdapter()
     }
 
+    fun upBookmarkAdapter() {
+        bookMarkCallBack?.upAdapter()
+    }
+
     fun saveBookmark(treeUri: Uri) {
         execute {
             val book = bookData.value
@@ -132,5 +136,7 @@ class TocViewModel(application: Application) : BaseViewModel(application) {
 
     interface BookmarkCallBack {
         fun upBookmark(searchKey: String?)
+
+        fun upAdapter()
     }
 }

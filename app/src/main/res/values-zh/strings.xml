@@ -690,6 +690,9 @@
     <string name="title_hide">隐藏</string>
     <string name="title_mixed">不分页</string>
     <string name="title_bold">标题加粗</string>
+    <string name="toc_text_size">目录字号</string>
+    <string name="bookmark_text_size">书签字号</string>
+    <string name="search_content_text_size">搜索字号</string>
     <string name="add_to_group">加入分组</string>
     <string name="save_image">保存图片</string>
     <string name="no_default_path">没有默认路径</string>

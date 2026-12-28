@@ -2,8 +2,6 @@ package io.legado.app.ui.book.toc
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.os.Build
-import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -14,7 +12,7 @@ import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.databinding.ItemBookmarkBinding
-import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.lib.theme.secondaryTextColor
 import io.legado.app.model.ReadBookPages
@@ -22,8 +20,6 @@ import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.getCompatColor
 import io.legado.app.utils.gone
-import io.legado.app.utils.spToPx
-import io.legado.app.utils.textHeight
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -103,26 +99,8 @@ class BookmarkAdapter(context: Context, val callback: Callback) :
         binding.tvChapterName.gone(true)
         binding.tvBookText.gone(item.bookText.isEmpty())
         binding.tvBookText.setTextColor(primaryInk)
-        binding.tvBookText.includeFontPadding = false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            binding.tvBookText.isFallbackLineSpacing = false
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            binding.tvBookText.isLocalePreferredLineHeightForMinimumUsed = false
-        }
-        binding.tvBookText.typeface = ChapterProvider.contentPaint.typeface ?: ChapterProvider.typeface
-        val textSizePx = ChapterProvider.contentPaint.textSize.takeIf { it > 0f }
-            ?: ReadBookConfig.textSize.toFloat().spToPx()
-        binding.tvBookText.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx)
-        binding.tvBookText.letterSpacing = ChapterProvider.contentPaint.letterSpacing
-        val baseLine = ChapterProvider.contentPaintTextHeight.takeIf { it > 0f }
-            ?: binding.tvBookText.paint.textHeight
-        val lineMult = ChapterProvider.lineSpacingExtra.takeIf { it > 0f }
-            ?: (ReadBookConfig.lineSpacingExtra / 10f).coerceAtLeast(0.8f)
-        val targetPx = baseLine * lineMult
-        val currentPx = binding.tvBookText.paint.getFontMetricsInt(null).toFloat()
-        binding.tvBookText.setLineSpacing(targetPx - currentPx, 1f)
-        binding.tvBookText.text = item.bookText
+        ChapterProvider.applyBodyTextStyle(binding.tvBookText, AppConfig.bookmarkTextSize.toFloat())
+        binding.tvBookText.text = item.bookText.trim()
         binding.tvContent.gone(item.content.isEmpty())
         binding.tvContent.setTextColor(secondaryInk)
         binding.tvContent.text = item.content

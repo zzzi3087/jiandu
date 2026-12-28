@@ -1,13 +1,11 @@
 package io.legado.app.ui.book.searchContent
 
 import android.content.Context
-import android.os.Build
-import android.util.TypedValue
 import android.view.ViewGroup
 import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.databinding.ItemSearchListBinding
-import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.lib.theme.secondaryTextColor
@@ -15,8 +13,6 @@ import io.legado.app.model.ReadBookPages
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.utils.gone
 import io.legado.app.utils.hexString
-import io.legado.app.utils.spToPx
-import io.legado.app.utils.textHeight
 
 
 class SearchContentAdapter(context: Context, val callback: Callback) :
@@ -36,28 +32,10 @@ class SearchContentAdapter(context: Context, val callback: Callback) :
         payloads: MutableList<Any>
     ) {
         binding.run {
+            ChapterProvider.applyBodyTextStyle(tvSearchResult, AppConfig.searchContentTextSize.toFloat())
+            tvSearchResult.paint.isFakeBoldText = false
+            tvSearchResult.setTextColor(context.primaryTextColor)
             if (payloads.isEmpty()) {
-                tvSearchResult.includeFontPadding = false
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    tvSearchResult.isFallbackLineSpacing = false
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                    tvSearchResult.isLocalePreferredLineHeightForMinimumUsed = false
-                }
-                tvSearchResult.typeface = ChapterProvider.contentPaint.typeface ?: ChapterProvider.typeface
-                val textSizePx = ChapterProvider.contentPaint.textSize.takeIf { it > 0f }
-                    ?: ReadBookConfig.textSize.toFloat().spToPx()
-                tvSearchResult.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx)
-                tvSearchResult.letterSpacing = ChapterProvider.contentPaint.letterSpacing
-                val baseLine = ChapterProvider.contentPaintTextHeight.takeIf { it > 0f }
-                    ?: tvSearchResult.paint.textHeight
-                val lineMult = ChapterProvider.lineSpacingExtra.takeIf { it > 0f }
-                    ?: (ReadBookConfig.lineSpacingExtra / 10f).coerceAtLeast(0.8f)
-                val targetPx = baseLine * lineMult
-                val currentPx = tvSearchResult.paint.getFontMetricsInt(null).toFloat()
-                tvSearchResult.setLineSpacing(targetPx - currentPx, 1f)
-                tvSearchResult.paint.isFakeBoldText = false
-                tvSearchResult.setTextColor(context.primaryTextColor)
                 tvSearchResult.text =
                     item.getHtmlCompat(textColor, accentColor, includeChapterTitle = false)
             }

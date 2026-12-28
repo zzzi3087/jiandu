@@ -477,6 +477,24 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             appCtx.putPrefBoolean(PreferKey.tocCountWords, value)
         }
 
+    var tocTextSize: Int
+        get() = appCtx.getPrefInt(PreferKey.tocTextSize, 15).coerceIn(10, 30)
+        set(value) {
+            appCtx.putPrefInt(PreferKey.tocTextSize, value.coerceIn(10, 30))
+        }
+
+    var bookmarkTextSize: Int
+        get() = appCtx.getPrefInt(PreferKey.bookmarkTextSize, 15).coerceIn(10, 30)
+        set(value) {
+            appCtx.putPrefInt(PreferKey.bookmarkTextSize, value.coerceIn(10, 30))
+        }
+
+    var searchContentTextSize: Int
+        get() = appCtx.getPrefInt(PreferKey.searchContentTextSize, 15).coerceIn(10, 30)
+        set(value) {
+            appCtx.putPrefInt(PreferKey.searchContentTextSize, value.coerceIn(10, 30))
+        }
+
     var enableReadRecord: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.enableReadRecord, true)
         set(value) {

@@ -175,6 +175,26 @@
                 android:layout_weight="1" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabCatalog"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="16dp"
+                android:contentDescription="@string/chapter_list"
+                android:src="@drawable/ic_toc"
+                android:tint="@color/primaryText"
+                android:tooltipText="@string/chapter_list"
+                app:backgroundTint="@color/background_menu"
+                app:elevation="0dp"
+                app:fabSize="mini"
+                app:pressedTranslationZ="0dp"
+                tools:ignore="UnusedAttribute" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fabBookmark"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -203,26 +223,6 @@
                 android:src="@drawable/ic_search"
                 android:tint="@color/primaryText"
                 android:tooltipText="@string/search_content"
-                app:backgroundTint="@color/background_menu"
-                app:elevation="0dp"
-                app:fabSize="mini"
-                app:pressedTranslationZ="0dp"
-                tools:ignore="UnusedAttribute" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/fabCatalog"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:contentDescription="@string/chapter_list"
-                android:src="@drawable/ic_toc"
-                android:tint="@color/primaryText"
-                android:tooltipText="@string/chapter_list"
                 app:backgroundTint="@color/background_menu"
                 app:elevation="0dp"
                 app:fabSize="mini"

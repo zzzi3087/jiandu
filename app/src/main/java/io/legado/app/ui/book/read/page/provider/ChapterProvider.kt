@@ -4,8 +4,11 @@ import android.graphics.Paint.FontMetrics
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
+import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.util.TypedValue
+import android.widget.TextView
 import androidx.core.os.postDelayed
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.EventBus
@@ -208,6 +211,62 @@ object ChapterProvider {
         titlePaintFontMetrics = titlePaint.fontMetrics
         contentPaintFontMetrics = contentPaint.fontMetrics
         upLayout()
+    }
+
+    /**
+     * 将阅读正文的字体与行距比例应用到普通 TextView（如书签/搜索摘要）；
+     * 传入 textSizeSp 时使用该页面独立字号并按比例计算行距。
+     */
+    fun applyBodyTextStyle(textView: TextView, textSizeSp: Float? = null) {
+        textView.includeFontPadding = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            textView.isFallbackLineSpacing = false
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            textView.isLocalePreferredLineHeightForMinimumUsed = false
+        }
+        textView.typeface = contentPaint.typeface ?: typeface
+        if (textSizeSp != null) {
+            textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
+        } else {
+            val textSizePx = contentPaint.textSize.takeIf { it > 0f }
+                ?: ReadBookConfig.textSize.toFloat().spToPx()
+            textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx)
+        }
+        textView.letterSpacing = contentPaint.letterSpacing
+        val readerMult = lineSpacingExtra.takeIf { it > 0f }
+            ?: (ReadBookConfig.lineSpacingExtra / 10f).coerceAtLeast(0.8f)
+        val naturalPitch = measureNaturalLinePitch(textView)
+        val targetPitch = if (textSizeSp != null) {
+            naturalPitch * readerMult
+        } else {
+            val readerBase = contentPaintTextHeight.takeIf { it > 0f } ?: textView.paint.textHeight
+            readerBase * readerMult
+        }
+        textView.setLineSpacing(targetPitch - naturalPitch, 1f)
+    }
+
+    private fun measureNaturalLinePitch(textView: TextView): Float {
+        val sample = "国\n国"
+        val width = (textView.paint.measureText("国") * 4).toInt().coerceAtLeast(100)
+        val layout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            StaticLayout.Builder.obtain(sample, 0, sample.length, textView.paint, width)
+                .setIncludePad(false)
+                .setLineSpacing(0f, 1f)
+                .apply {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        setUseLineSpacingFromFallbacks(false)
+                    }
+                }
+                .build()
+        } else {
+            StaticLayout(sample, textView.paint, width, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false)
+        }
+        return if (layout.lineCount >= 2) {
+            (layout.getLineBaseline(1) - layout.getLineBaseline(0)).toFloat()
+        } else {
+            textView.paint.textHeight
+        }
     }
 
     private fun getTypeface(fontPath: String): Typeface? {

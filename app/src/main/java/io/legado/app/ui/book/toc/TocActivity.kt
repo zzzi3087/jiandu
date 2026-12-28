@@ -32,6 +32,7 @@ import io.legado.app.ui.book.searchContent.SearchResult
 import io.legado.app.ui.book.toc.rule.TxtTocRuleDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.widget.dialog.WaitDialog
+import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.getCompatColor
@@ -308,6 +309,26 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(
                 AppConfig.tocCountWords = !item.isChecked
                 viewModel.upChapterListAdapter()
             }
+
+            R.id.menu_toc_text_size -> NumberPickerDialog(this)
+                .setTitle(getString(R.string.toc_text_size))
+                .setMinValue(10)
+                .setMaxValue(30)
+                .setValue(AppConfig.tocTextSize)
+                .show {
+                    AppConfig.tocTextSize = it
+                    viewModel.upChapterListAdapter()
+                }
+
+            R.id.menu_bookmark_text_size -> NumberPickerDialog(this)
+                .setTitle(getString(R.string.bookmark_text_size))
+                .setMinValue(10)
+                .setMaxValue(30)
+                .setValue(AppConfig.bookmarkTextSize)
+                .show {
+                    AppConfig.bookmarkTextSize = it
+                    viewModel.upBookmarkAdapter()
+                }
 
             R.id.menu_export_bookmark -> exportDir.launch {
                 requestCode = 1

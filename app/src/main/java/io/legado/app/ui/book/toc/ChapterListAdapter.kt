@@ -3,6 +3,7 @@ package io.legado.app.ui.book.toc
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import io.legado.app.R
@@ -132,6 +133,7 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
             val percent = ReadBookPages.bookPercent(callback.book?.bookUrl, item.index)
             tvPercent.text = percent
             tvPercent.gone(percent == null)
+            tvChapterName.setTextSize(TypedValue.COMPLEX_UNIT_SP, AppConfig.tocTextSize.toFloat())
             if (payloads.isEmpty()) {
                 if (isDur) {
                     tvChapterName.setTextColor(context.accentColor)

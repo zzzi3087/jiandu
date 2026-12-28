@@ -16,4 +16,9 @@
         android:checkable="true"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/menu_search_text_size"
+        android:title="@string/search_content_text_size"
+        app:showAsAction="never" />
+
 </menu>

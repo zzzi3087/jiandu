@@ -2,12 +2,17 @@ package io.legado.app.ui.book.toc.rule
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
 import androidx.core.os.bundleOf
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -34,9 +39,11 @@ import io.legado.app.ui.widget.recycler.ItemTouchCallback
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.ACache
 import io.legado.app.utils.applyTint
+import io.legado.app.utils.dpToPx
+import io.legado.app.utils.getCompatColor
+import io.legado.app.utils.getCompatDrawable
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.launch
-import io.legado.app.utils.setLayout
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.showHelp
 import io.legado.app.utils.splitNotBlank
@@ -78,13 +85,37 @@ class TxtTocRuleDialog() : BaseDialogFragment(R.layout.dialog_toc_regex),
 
     override fun onStart() {
         super.onStart()
-        setLayout(0.9f, 0.8f)
+        dialog?.window?.let { window ->
+            window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            window.setWindowAnimations(R.style.DialogSheetLeft)
+            window.setDimAmount(0.15f)
+            val dm = resources.displayMetrics
+            val insets = ViewCompat.getRootWindowInsets(requireActivity().window.decorView)
+                ?.getInsets(WindowInsetsCompat.Type.systemBars())
+            val topInset = insets?.top ?: 0
+            val bottomInset = insets?.bottom ?: 0
+            val width = (dm.widthPixels - 52.dpToPx()).coerceAtLeast((dm.widthPixels * 0.78f).toInt())
+            val height = (dm.heightPixels - topInset - bottomInset - 40.dpToPx())
+                .coerceAtLeast((dm.heightPixels * 0.7f).toInt())
+            window.setLayout(width, height)
+            window.attributes = window.attributes.apply {
+                gravity = Gravity.START or Gravity.TOP
+                x = 12.dpToPx()
+                y = 16.dpToPx()
+            }
+        }
+        dialog?.setCanceledOnTouchOutside(true)
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        binding.toolBar.setBackgroundColor(primaryColor)
+        val headerInk = requireContext().getCompatColor(R.color.headerText)
+        binding.toolBar.setBackgroundColor(Color.TRANSPARENT)
+        binding.toolBar.setTitleTextColor(headerInk)
         durRegex = arguments?.getString("tocRegex")
         binding.toolBar.setTitle(R.string.txt_toc_rule)
+        binding.toolBar.overflowIcon = requireContext().getCompatDrawable(R.drawable.ic_more_horiz)?.mutate()?.apply {
+            setTint(headerInk)
+        }
         binding.toolBar.inflateMenu(R.menu.txt_toc_rule)
         binding.toolBar.menu.applyTint(requireContext())
         binding.toolBar.setOnMenuItemClickListener(this)
@@ -257,7 +288,7 @@ class TxtTocRuleDialog() : BaseDialogFragment(R.layout.dialog_toc_regex),
         ) {
             binding.apply {
                 if (payloads.isEmpty()) {
-                    root.setBackgroundColor(context.backgroundColor)
+                    root.setBackgroundColor(Color.TRANSPARENT)
                     rbRegexName.text = item.name
                     titleExample.text = item.example
                     rbRegexName.isChecked = item.name == selectedName

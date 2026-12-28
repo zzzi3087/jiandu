@@ -93,6 +93,10 @@ class BookmarkFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmark
     }
 
 
+    override fun upAdapter() {
+        adapter.notifyItemRangeChanged(0, adapter.itemCount)
+    }
+
     override fun onClick(bookmark: Bookmark) {
         activity?.run {
             setResult(Activity.RESULT_OK, Intent().apply {

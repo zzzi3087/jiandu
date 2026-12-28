@@ -27,10 +27,12 @@ import io.legado.app.databinding.ActivitySearchContentBinding
 import io.legado.app.help.IntentData
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.isLocal
+import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.model.ReadBookPages
+import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.ui.widget.recycler.UpLinearLayoutManager
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.applyTint
@@ -209,6 +211,15 @@ class SearchContentActivity :
                 SearchContentViewModel.regexReplace = !SearchContentViewModel.regexReplace
                 item.isChecked = SearchContentViewModel.regexReplace
             }
+            R.id.menu_search_text_size -> NumberPickerDialog(this)
+                .setTitle(getString(R.string.search_content_text_size))
+                .setMinValue(10)
+                .setMaxValue(30)
+                .setValue(AppConfig.searchContentTextSize)
+                .show {
+                    AppConfig.searchContentTextSize = it
+                    adapter.notifyItemRangeChanged(0, adapter.itemCount, true)
+                }
         }
         return super.onCompatOptionsItemSelected(item)
     }

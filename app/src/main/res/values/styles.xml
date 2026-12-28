@@ -184,6 +184,11 @@
         <item name="android:letterSpacing">0.3</item>
     </style>
 
+    <style name="DialogSheetLeft">
+        <item name="android:windowEnterAnimation">@anim/sheet_in_left</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out_left</item>
+    </style>
+
     //*******************Widget Style**********************************//
 
     <style name="Style.Shadow.Top" parent="android:Widget">

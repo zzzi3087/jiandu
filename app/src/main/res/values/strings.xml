@@ -693,6 +693,9 @@
     <string name="title_hide">Hide</string>
     <string name="title_mixed">Inline</string>
     <string name="title_bold">Bold title</string>
+    <string name="toc_text_size">TOC font size</string>
+    <string name="bookmark_text_size">Bookmark font size</string>
+    <string name="search_content_text_size">Search font size</string>
     <string name="add_to_group">Add to Group</string>
     <string name="save_image">Save image</string>
     <string name="no_default_path">No default path</string>
