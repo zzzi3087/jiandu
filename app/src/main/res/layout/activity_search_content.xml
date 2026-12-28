@@ -55,14 +55,14 @@
         <LinearLayout
             android:id="@+id/ll_search_base_info"
             android:layout_width="match_parent"
-            android:layout_height="26dp"
+            android:layout_height="24dp"
             android:alpha="0.72"
             android:background="@android:color/transparent"
             android:elevation="0dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
             android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@+id/segment_bar_container">
 
@@ -80,29 +80,23 @@
                 android:textColor="@color/secondaryText"
                 android:textSize="11sp" />
 
-            <Space
-                android:layout_width="20dp"
-                android:layout_height="1dp" />
-
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/iv_search_content_top"
-                android:layout_width="32dp"
-                android:layout_height="match_parent"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
                 android:contentDescription="@string/go_to_top"
                 android:src="@drawable/ic_arrow_drop_up"
-                android:tooltipText="@string/go_to_top"
+                android:visibility="gone"
                 app:tint="@color/secondaryText"
                 tools:ignore="UnusedAttribute" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/iv_search_content_bottom"
-                android:layout_width="32dp"
-                android:layout_height="match_parent"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
                 android:contentDescription="@string/go_to_bottom"
                 android:src="@drawable/ic_arrow_drop_down"
-                android:tooltipText="@string/go_to_bottom"
+                android:visibility="gone"
                 app:tint="@color/secondaryText"
                 tools:ignore="UnusedAttribute" />
         </LinearLayout>

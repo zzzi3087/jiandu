@@ -23,7 +23,6 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
     )
 
     companion object {
-        var replaceEnabled: Boolean = false
         var regexReplace: Boolean = false
         @Volatile
         private var cachedSearch: CachedSearch? = null
@@ -88,7 +87,7 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
         }
         currentCoroutineContext().ensureActive()
         val mContent = contentProcessor!!.getContent(
-            book, chapter, chapterContent, useReplace = replaceEnabled
+            book, chapter, chapterContent, useReplace = false
         ).toString()
         val positions = searchPosition(mContent, query)
         positions.forEachIndexed { index, position ->
@@ -139,13 +138,11 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
         queryIndexInContent: Int,
         query: String
     ): ResultText {
-        // 左右移动20个字符，构建关键词周边文字，在搜索结果里显示
-        // 判断段落，只在关键词所在段落内分割
-        // 利用标点符号分割完整的句
-        // length和设置结合，自由调整周边文字长度
-        val length = 20
-        var po1 = queryIndexInContent - length
-        var po2 = queryIndexInContent + query.length + length
+        // 前文留少量上下文, 后文多留一些以便配合 maxLines=3 排满 3 行
+        val before = 18
+        val after = 80
+        var po1 = queryIndexInContent - before
+        var po2 = queryIndexInContent + query.length + after
         if (po1 < 0) {
             po1 = 0
         }

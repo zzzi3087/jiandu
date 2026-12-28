@@ -10,10 +10,12 @@ import android.view.MenuItem
 import android.view.ViewGroup
 import android.view.animation.AnimationUtils
 import android.widget.EditText
+import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.allViews
+import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
@@ -31,6 +33,7 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.primaryTextColor
+import io.legado.app.lib.theme.secondaryTextColor
 import io.legado.app.model.ReadBookPages
 import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.ui.widget.recycler.UpLinearLayoutManager
@@ -135,9 +138,16 @@ class SearchContentActivity :
             setBackgroundColor(Color.TRANSPARENT)
             elevation = 0f
             showBottomDivider = false
-            val headerInk = getCompatColor(R.color.headerText)
+            val iconInk = getCompatColor(R.color.secondaryText)
             toolbar.overflowIcon = getCompatDrawable(R.drawable.ic_more_horiz)?.mutate()?.apply {
-                setTint(headerInk)
+                setTint(iconInk)
+            }
+            toolbar.post {
+                val actionMenu = toolbar.children.firstOrNull { it is androidx.appcompat.widget.ActionMenuView }
+                (actionMenu?.layoutParams as? androidx.appcompat.widget.Toolbar.LayoutParams)?.let { lp ->
+                    lp.gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
+                    actionMenu.layoutParams = lp
+                }
             }
         }
         binding.segmentBar.select(2)
@@ -196,17 +206,12 @@ class SearchContentActivity :
     }
 
     override fun onMenuOpened(featureId: Int, menu: Menu): Boolean {
-        menu.findItem(R.id.menu_enable_replace)?.isChecked = SearchContentViewModel.replaceEnabled
         menu.findItem(R.id.menu_enable_regex)?.isChecked = SearchContentViewModel.regexReplace
         return super.onMenuOpened(featureId, menu)
     }
 
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.menu_enable_replace -> {
-                SearchContentViewModel.replaceEnabled = !SearchContentViewModel.replaceEnabled
-                item.isChecked = SearchContentViewModel.replaceEnabled
-            }
             R.id.menu_enable_regex -> {
                 SearchContentViewModel.regexReplace = !SearchContentViewModel.regexReplace
                 item.isChecked = SearchContentViewModel.regexReplace
@@ -234,6 +239,13 @@ class SearchContentActivity :
 
     private fun initSearchView(requestFocus: Boolean) {
         searchView.applyTint(primaryTextColor)
+        searchView.findViewById<ImageView>(androidx.appcompat.R.id.search_mag_icon)?.apply {
+            setColorFilter(secondaryTextColor)
+        }
+        searchView.findViewById<ImageView>(androidx.appcompat.R.id.search_close_btn)?.apply {
+            clearColorFilter()
+            setImageResource(R.drawable.ic_close_circle)
+        }
         searchView.isSubmitButtonEnabled = false
         searchView.queryHint = getString(R.string.search)
         if (requestFocus) searchView.isIconified = false

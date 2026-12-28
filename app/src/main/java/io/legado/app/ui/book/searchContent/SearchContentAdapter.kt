@@ -1,7 +1,9 @@
 package io.legado.app.ui.book.searchContent
 
 import android.content.Context
+import android.os.Build
 import android.view.ViewGroup
+import java.util.Locale
 import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.databinding.ItemSearchListBinding
@@ -32,6 +34,9 @@ class SearchContentAdapter(context: Context, val callback: Callback) :
         payloads: MutableList<Any>
     ) {
         binding.run {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                tvSearchResult.textLocale = Locale.SIMPLIFIED_CHINESE
+            }
             ChapterProvider.applyBodyTextStyle(tvSearchResult, AppConfig.searchContentTextSize.toFloat())
             tvSearchResult.paint.isFakeBoldText = false
             tvSearchResult.setTextColor(context.primaryTextColor)

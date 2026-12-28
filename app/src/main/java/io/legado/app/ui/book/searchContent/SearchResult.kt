@@ -27,7 +27,8 @@ data class SearchResult(
         if (query.isNotBlank()) {
             if (isRegex) { // 正则表达式高亮处理
                 try {
-                    var match = Regex(query).find(resultText, 20)
+                    val startAt = queryIndexInResult.coerceIn(0, resultText.length)
+                    var match = Regex(query).find(resultText, startAt)
                     if (match == null) {
                         match = Regex(query).find(resultText)
                     }
@@ -45,9 +46,15 @@ data class SearchResult(
                     return getNormalHtml(textColor)
                 }
             } else {
-                // 普通搜索高亮
-                //在20个字符之后查找，因为展示内容在getResultAndQueryIndex的时候左右移动20个字符
-                var queryIndexInSurrounding = resultText.indexOf(query, 20)
+                // 普通搜索高亮, 优先按 queryIndexInResult 精确定位
+                var queryIndexInSurrounding = if (
+                    queryIndexInResult in 0..(resultText.length - query.length) &&
+                    resultText.startsWith(query, queryIndexInResult)
+                ) {
+                    queryIndexInResult
+                } else {
+                    resultText.indexOf(query, queryIndexInResult.coerceAtLeast(0))
+                }
                 if (queryIndexInSurrounding < 0) {
                     queryIndexInSurrounding = resultText.indexOf(query)
                 }
@@ -100,11 +107,9 @@ data class SearchResult(
                     append(chapterTitle.colorTextForHtml(accentColor))
                     append("<br>")
                 }
-                append(prefix.colorTextForHtml(textColor))
-                append(left.colorTextForHtml(textColor))
+                append((prefix + left).colorTextForHtml(textColor))
                 append(matchedText.colorTextForHtml(accentColor))
-                append(right.colorTextForHtml(textColor))
-                append(suffix.colorTextForHtml(textColor))
+                append((right + suffix).colorTextForHtml(textColor))
             }
         }
         return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY)
