@@ -1562,7 +1562,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         when (dialogId) {
             TEXT_COLOR -> {
                 setCurTextColor(color)
-                ThemeConfig.syncFromReadConfig(this, ReadBookConfig.durConfig, recreate = true)
+                ThemeConfig.syncFromReadConfig(this@ReadBookActivity, ReadBookConfig.durConfig, recreate = true)
                 postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6, 9, 11))
                 if (AppConfig.readBarStyleFollowPage) {
                     postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
@@ -1571,7 +1571,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
             TEXT_ACCENT_COLOR -> {
                 setCurTextAccentColor(color)
-                ThemeConfig.syncFromReadConfig(this, ReadBookConfig.durConfig, recreate = true)
+                ThemeConfig.syncFromReadConfig(this@ReadBookActivity, ReadBookConfig.durConfig, recreate = true)
                 postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6, 9, 11))
                 if (AppConfig.readBarStyleFollowPage) {
                     postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
@@ -1580,7 +1580,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
             BG_COLOR -> {
                 setCurBg(0, "#${color.hexString}")
-                ThemeConfig.syncFromReadConfig(this, ReadBookConfig.durConfig, recreate = true)
+                ThemeConfig.syncFromReadConfig(this@ReadBookActivity, ReadBookConfig.durConfig, recreate = true)
                 postEvent(EventBus.UP_CONFIG, arrayListOf(1))
                 if (AppConfig.readBarStyleFollowPage) {
                     postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
