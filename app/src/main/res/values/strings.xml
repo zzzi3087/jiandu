@@ -1312,6 +1312,13 @@
     <string name="history">历史记录</string>
     <string name="app_name_sigma">简读</string>
     <string name="about_description_sigma">\u3000\u3000简读基于 Luoyacheng/legado-E 修改，界面风格参考模仿 iOS 应用「简读 - TXT, EPUB 电子书阅读器」。</string>
+    <string name="jiandu_version_name" translatable="false">1.0.0</string>
+    <string name="jiandu_update_date" translatable="false">2026-12-29</string>
+    <string name="jiandu_version_meta">简读版本：1.0.0 · 更新于 2026-12-29</string>
+    <string name="jiandu_version_title">简读版本</string>
+    <string name="jiandu_update_log_title">简读更新日志</string>
+    <string name="jiandu_upstream_category">上游项目 (legado-E)</string>
+    <string name="upstream_update_log">上游更新日志</string>
     <string name="contributors_summary_sigma">gedoor、Luoyacheng、Horis和 Xwite 等，详情请在 GitHub 中查看</string>
     <string name="app_share_description_sigma">
         阅读 Sigma 下载地址：\nhttps://github.com/Luoyacheng/legado-E/releases

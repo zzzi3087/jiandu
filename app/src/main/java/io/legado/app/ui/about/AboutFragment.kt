@@ -55,8 +55,12 @@ class AboutFragment : PreferenceFragmentCompat() {
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
+            "jiandu_version", "jiandu_update_log" -> showMdFile(
+                getString(R.string.jiandu_update_log_title),
+                "jianduUpdateLog.md"
+            )
             "contributors" -> openUrl(R.string.contributors_url)
-            "update_log" -> showMdFile(getString(R.string.update_log), "updateLog.md")
+            "update_log" -> showMdFile(getString(R.string.upstream_update_log), "updateLog.md")
             "check_update" -> checkUpdate()
             "mail" -> requireContext().sendMail(getString(R.string.email))
             "license" -> showMdFile(getString(R.string.license), "LICENSE.md")
