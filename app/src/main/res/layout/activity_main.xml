@@ -19,6 +19,7 @@
         android:layout_height="wrap_content"
         android:background="@color/background"
         android:minHeight="50dp"
+        android:visibility="gone"
         app:itemActiveIndicatorStyle="@color/transparent"
         app:labelVisibilityMode="unlabeled"
         app:menu="@menu/main_bnv" />

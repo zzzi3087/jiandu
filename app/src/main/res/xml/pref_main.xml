@@ -5,6 +5,18 @@
     app:allowDividerBelow="false">
 
     <io.legado.app.lib.prefs.Preference
+        android:icon="@drawable/ic_bottom_explore"
+        android:key="discovery"
+        android:title="@string/discovery"
+        app:iconSpaceReserved="false" />
+
+    <io.legado.app.lib.prefs.Preference
+        android:icon="@drawable/ic_bottom_rss_feed"
+        android:key="rss"
+        android:title="@string/rss"
+        app:iconSpaceReserved="false" />
+
+    <io.legado.app.lib.prefs.Preference
         android:icon="@drawable/ic_cfg_source"
         android:key="bookSourceManage"
         android:summary="@string/book_source_manage_desc"

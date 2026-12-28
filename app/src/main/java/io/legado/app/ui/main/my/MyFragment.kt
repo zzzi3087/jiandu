@@ -29,6 +29,7 @@ import io.legado.app.ui.config.ConfigTag
 import io.legado.app.ui.dict.rule.DictRuleActivity
 import io.legado.app.ui.file.FileManageActivity
 import io.legado.app.ui.main.MainFragmentInterface
+import io.legado.app.ui.main.MainSubActivity
 import io.legado.app.ui.replace.ReplaceRuleActivity
 import io.legado.app.utils.LogUtils
 import io.legado.app.utils.getPrefBoolean
@@ -165,6 +166,14 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
 
         override fun onPreferenceTreeClick(preference: Preference): Boolean {
             when (preference.key) {
+                "discovery" -> startActivity<MainSubActivity> {
+                    putExtra(MainSubActivity.EXTRA_PAGE, MainSubActivity.PAGE_EXPLORE)
+                }
+
+                "rss" -> startActivity<MainSubActivity> {
+                    putExtra(MainSubActivity.EXTRA_PAGE, MainSubActivity.PAGE_RSS)
+                }
+
                 "bookSourceManage" -> startActivity<BookSourceActivity>()
                 "replaceManage" -> startActivity<ReplaceRuleActivity>()
                 "dictRuleManage" -> startActivity<DictRuleActivity>()
@@ -185,7 +194,13 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
                 "fileManage" -> startActivity<FileManageActivity>()
                 "readRecord" -> startActivity<ReadRecordActivity>()
                 "about" -> startActivity<AboutActivity>()
-                "exit" -> activity?.finish()
+                "exit" -> {
+                    if (activity is MainSubActivity) {
+                        activity?.finishAffinity()
+                    } else {
+                        activity?.finish()
+                    }
+                }
             }
             return super.onPreferenceTreeClick(preference)
         }
