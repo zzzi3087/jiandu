@@ -181,6 +181,8 @@ class ReadMenu @JvmOverloads constructor(
 
     private fun initView(reset: Boolean = false) = binding.run {
         titleBar.titleStartAligned = true
+        titleBar.toolbar.contentInsetStartWithNavigation = 0
+        titleBar.toolbar.setContentInsetsRelative(0, 0)
         (titleBar.toolbar as? com.google.android.material.appbar.MaterialToolbar)?.isTitleCentered = false
         if (!AppConfig.isEInkMode) {
             titleBar.toolbar.popupTheme = if (ColorUtils.isColorLight(bgColor)) {

@@ -2,7 +2,9 @@ package io.legado.app.ui.widget
 
 import android.content.Context
 import android.graphics.PorterDuff
+import android.os.Parcelable
 import android.util.AttributeSet
+import android.util.SparseArray
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import android.widget.SeekBar
@@ -95,6 +97,15 @@ class DetailSeekBar @JvmOverloads constructor(
 
     override fun onStartTrackingTouch(seekBar: SeekBar) {
 
+    }
+
+    override fun dispatchSaveInstanceState(container: SparseArray<Parcelable>) {
+        // 避免多个 DetailSeekBar 共用内部 @id/seek_bar 时在配置切换后互相覆盖进度
+        dispatchFreezeSelfOnly(container)
+    }
+
+    override fun dispatchRestoreInstanceState(container: SparseArray<Parcelable>) {
+        dispatchThawSelfOnly(container)
     }
 
     override fun onStopTrackingTouch(seekBar: SeekBar) {

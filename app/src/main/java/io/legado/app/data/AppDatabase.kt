@@ -283,6 +283,41 @@ abstract class AppDatabase : RoomDatabase() {
                         Log.e("AppDatabaseCallback", "initQuoteReplaceRules failed", it)
                     }
                 }
+                if (!appCtx.getPrefBoolean("initDeepSeekTts", false)) {
+                    runCatching {
+                        val ttsUrl = "@js:\n" +
+                            "var info = source.getLoginInfoMap();\n" +
+                            "var apiKey = info ? String(info.get('API Key') || '') : '';\n" +
+                            "var voice = info ? String(info.get('音色') || 'stella') : 'stella';\n" +
+                            "if (!voice || voice === 'null') voice = 'stella';\n" +
+                            "var opts = { method: 'POST', body: JSON.stringify({ text: String(speakText), voice_id: voice, format: 'wav', filter_markdown: true }) };\n" +
+                            "if (apiKey && apiKey !== 'null') { opts.headers = { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' }; }\n" +
+                            "'https://api.deepseek.com/v1/tools/tts,' + JSON.stringify(opts);"
+                        val loginUi = "[{\"name\":\"API Key\",\"type\":\"password\"},{\"name\":\"音色\",\"type\":\"select\",\"chars\":[\"stella\",\"tide\"]}]"
+                        db.execSQL(
+                            """
+                            INSERT OR IGNORE INTO httpTTS
+                            (id, name, url, contentType, concurrentRate, loginUrl, loginUi, header, enabledCookieJar, lastUpdateTime)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """.trimIndent(),
+                            arrayOf<Any>(
+                                9000000000101L,
+                                "DeepSeek TTS",
+                                ttsUrl,
+                                "audio/wav",
+                                "0",
+                                "function login() {}",
+                                loginUi,
+                                "{\"Content-Type\":\"application/json\"}",
+                                0,
+                                System.currentTimeMillis()
+                            )
+                        )
+                        appCtx.putPrefBoolean("initDeepSeekTts", true)
+                    }.onFailure {
+                        Log.e("AppDatabaseCallback", "initDeepSeekTts failed", it)
+                    }
+                }
             }
         }
 
