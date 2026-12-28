@@ -3,14 +3,15 @@ package io.legado.app.lib.theme
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.graphics.Color
 import android.util.TypedValue
+import androidx.annotation.ColorInt
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import io.legado.app.R
+import io.legado.app.constant.PreferKey
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
-import io.legado.app.constant.PreferKey
 import io.legado.app.ui.book.read.BaseReadBookActivity
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.getPrefString
@@ -26,18 +27,37 @@ object PaperTheme {
         if (menuBackground(context) != null || isUtility(context)) return true
         val night = AppConfig.isNightTheme
         val imageKey = if (night) PreferKey.bgImageN else PreferKey.bgImage
-        if (!context.getPrefString(imageKey).isNullOrBlank() || ThemeStore.transparentNavBar(context)) return false
-        val primary = if (night) R.color.paper_night_primary else R.color.paper_day_primary
-        val background = if (night) R.color.paper_night_background else R.color.paper_day_background
-        val bottom = if (night) R.color.paper_night_bottom else R.color.paper_day_bottom
-        val accent = if (night) R.color.paper_night_accent else R.color.paper_day_accent
-        return ThemeStore.primaryColor(context) == ContextCompat.getColor(context, primary) &&
-            ThemeStore.backgroundColor(context) == ContextCompat.getColor(context, background) &&
-            ThemeStore.bottomBackground(context) == ContextCompat.getColor(context, bottom) &&
-            ThemeStore.accentColor(context) == ContextCompat.getColor(context, accent)
+        return context.getPrefString(imageKey).isNullOrBlank() && !ThemeStore.transparentNavBar(context)
     }
 
-    // Transient surfaces inherit their owner unless a solid reader page supplies the palette.
+    /**
+     * 菜单/面板/浮窗表面色: 在页面背景基础上做极轻微明暗偏移, 并按需要叠加半透明.
+     */
+    @ColorInt
+    fun menuSurfaceColor(@ColorInt pageBg: Int, alpha: Int = 232): Int {
+        val light = ColorUtils.isColorLight(pageBg)
+        val shifted = if (light) {
+            ColorUtils.blendColors(pageBg, Color.BLACK, 0.04f)
+        } else {
+            ColorUtils.blendColors(pageBg, Color.WHITE, 0.06f)
+        }
+        return ColorUtils.withAlpha(shifted, alpha.coerceIn(0, 255) / 255f)
+    }
+
+    @ColorInt
+    fun sheetSurfaceColor(context: Context): Int {
+        val baseBg = menuBackground(context) ?: run {
+            val cfg = ReadBookConfig.durConfig
+            if (!AppConfig.isEInkMode && cfg.curBgType() == 0) {
+                runCatching { cfg.curBgStr().toColorInt() }.getOrDefault(context.backgroundColor)
+            } else {
+                context.backgroundColor
+            }
+        }
+        return menuSurfaceColor(baseBg, 255)
+    }
+
+    // Transient surfaces inherit the active reader page palette so dialogs/menus stay linked.
     fun menuContext(context: Context): Context {
         var reader = context
         while (reader !is BaseReadBookActivity) {
@@ -46,12 +66,12 @@ object PaperTheme {
             reader = base
         }
         val ownerContext = if (menuBackground(context) != null) reader else context
-        if (AppConfig.isEInkMode || !AppConfig.readBarStyleFollowPage || !isDefaultPalette(reader)) {
+        if (AppConfig.isEInkMode || !AppConfig.readBarStyleFollowPage) {
             return ownerContext
         }
         val config = ReadBookConfig.durConfig
         if (config.curBgType() != 0) return ownerContext
-        val background = config.curBgStr().toColorInt()
+        val background = runCatching { config.curBgStr().toColorInt() }.getOrNull() ?: return ownerContext
         if (menuBackground(context) == background) return context
         return ReaderMenuContext(ownerContext, background)
     }
@@ -81,7 +101,7 @@ object PaperTheme {
     }
 
     fun utilityContext(context: Context): Context {
-        if (isUtility(context) || !isDefaultPalette(context) || !AppConfig.isNightTheme) return context
+        if (isUtility(context) || AppConfig.isEInkMode || !AppConfig.isNightTheme) return context
         return ContextThemeWrapper(context, R.style.AppTheme_PaperUtility).apply {
             applyOverrideConfiguration(Configuration(context.resources.configuration).apply {
                 uiMode = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or

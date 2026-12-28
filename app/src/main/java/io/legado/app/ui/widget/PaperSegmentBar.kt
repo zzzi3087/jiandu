@@ -57,8 +57,15 @@ class PaperSegmentBar @JvmOverloads constructor(
         upVisuals()
     }
 
+    private var customSurface: Int? = null
+
+    fun applySurface(surface: Int) {
+        customSurface = surface
+        upVisuals()
+    }
+
     private fun upVisuals() {
-        val surface = context.primaryColor
+        val surface = customSurface ?: context.primaryColor
         val light = ColorUtils.isColorLight(surface)
         val ink = context.getPrimaryTextColor(light)
         val selectedFill = if (light) ink else {

@@ -13,6 +13,7 @@ import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
 import io.legado.app.constant.Theme
 import io.legado.app.help.DefaultData
+import io.legado.app.lib.theme.PaperTheme
 import io.legado.app.lib.theme.ThemeStore
 import io.legado.app.model.BookCover
 import io.legado.app.utils.BitmapUtils
@@ -67,11 +68,76 @@ object ThemeConfig {
     }
 
     fun applyDayNight(context: Context) {
+        val styleChanged = ReadBookConfig.syncSystemStyle()
+        if (styleChanged && !AppConfig.isEInkMode && ReadBookConfig.durConfig.curBgType() == 0) {
+            syncFromReadConfig(context, ReadBookConfig.durConfig, recreate = false)
+        } else {
+            applyTheme(context)
+            initNightMode()
+            BookCover.upDefaultCover()
+        }
+        postEvent(EventBus.RECREATE, "")
+    }
+
+    /**
+     * 将当前阅读预设（文字和背景）同步为全局应用主题，并在主题列表中自动新增/更新同名预设。
+     */
+    fun syncFromReadConfig(
+        context: Context,
+        config: ReadBookConfig.Config,
+        recreate: Boolean = true
+    ) {
+        if (AppConfig.isEInkMode) return
+        val bgColor = if (config.curBgType() == 0) {
+            runCatching { config.curBgStr().toColorInt() }.getOrElse {
+                context.getCompatColor(
+                    if (AppConfig.isNightTheme) R.color.paper_night_background else R.color.paper_day_background
+                )
+            }
+        } else {
+            context.getCompatColor(
+                if (AppConfig.isNightTheme) R.color.paper_night_background else R.color.paper_day_background
+            )
+        }
+        val accentColor = config.curTextAccentColor()
+        val isLight = ColorUtils.isColorLight(bgColor)
+        val surfaceColor = PaperTheme.menuSurfaceColor(bgColor, 255)
+        val themeName = config.name.ifBlank { "自定义" }
+        val themeConfig = Config(
+            themeName = themeName,
+            isNightTheme = !isLight,
+            primaryColor = "#${ColorUtils.withAlpha(bgColor, 1f).hexString}",
+            accentColor = "#${ColorUtils.withAlpha(accentColor, 1f).hexString}",
+            backgroundColor = "#${ColorUtils.withAlpha(bgColor, 1f).hexString}",
+            bottomBackground = "#${ColorUtils.withAlpha(surfaceColor, 1f).hexString}",
+            transparentNavBar = false,
+            backgroundImgPath = null,
+            backgroundImgBlur = 0
+        )
+        addConfig(themeConfig)
+        val pColor = ColorUtils.withAlpha(bgColor, 1f)
+        val aColor = ColorUtils.withAlpha(accentColor, 1f)
+        val bColor = ColorUtils.withAlpha(surfaceColor, 1f)
+        if (!isLight) {
+            context.putPrefString(PreferKey.dNThemeName, themeName)
+            context.putPrefInt(PreferKey.cNPrimary, pColor)
+            context.putPrefInt(PreferKey.cNAccent, aColor)
+            context.putPrefInt(PreferKey.cNBackground, pColor)
+            context.putPrefInt(PreferKey.cNBBackground, bColor)
+        } else {
+            context.putPrefString(PreferKey.dThemeName, themeName)
+            context.putPrefInt(PreferKey.cPrimary, pColor)
+            context.putPrefInt(PreferKey.cAccent, aColor)
+            context.putPrefInt(PreferKey.cBackground, pColor)
+            context.putPrefInt(PreferKey.cBBackground, bColor)
+        }
+        AppConfig.isNightTheme = !isLight
         applyTheme(context)
         initNightMode()
         BookCover.upDefaultCover()
-        ReadBookConfig.syncSystemStyle()
-        postEvent(EventBus.RECREATE, "")
+        if (recreate) {
+            postEvent(EventBus.RECREATE, "")
+        }
     }
 
     fun applyDayNightInit(context: Context) {
@@ -294,7 +360,23 @@ object ThemeConfig {
                 context.putPrefInt(PreferKey.bgImageBlurring, backgroundBlur)
             }
             AppConfig.isNightTheme = isNightTheme
-            applyDayNight(context)
+            val matchedReadIndex = ReadBookConfig.configList.indexOfFirst {
+                it.name.isNotBlank() && it.name == config.themeName
+            }.takeIf { it >= 0 } ?: ReadBookConfig.configList.indexOfFirst {
+                it.curBgType() == 0 && it.curBgStr().equals(config.backgroundColor, ignoreCase = true)
+            }
+            if (matchedReadIndex >= 0) {
+                ReadBookConfig.styleSelect = matchedReadIndex
+                if (isNightTheme) {
+                    ReadBookConfig.darkStyleSelect = matchedReadIndex
+                } else {
+                    ReadBookConfig.lightStyleSelect = matchedReadIndex
+                }
+            }
+            applyTheme(context)
+            initNightMode()
+            BookCover.upDefaultCover()
+            postEvent(EventBus.RECREATE, "")
         } catch (e: Exception) {
             AppLog.put("设置主题出错\n$e", e, true)
         }

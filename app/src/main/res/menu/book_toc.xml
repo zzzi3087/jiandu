@@ -76,6 +76,23 @@
 
     </group>
 
+    <group
+        android:id="@+id/menu_group_search"
+        android:visible="false">
+
+        <item
+            android:id="@+id/menu_enable_regex"
+            android:checkable="true"
+            android:title="@string/regex"
+            app:showAsAction="never" />
+
+        <item
+            android:id="@+id/menu_search_text_size"
+            android:title="@string/search_content_text_size"
+            app:showAsAction="never" />
+
+    </group>
+
     <item
         android:id="@+id/menu_log"
         android:title="@string/log"

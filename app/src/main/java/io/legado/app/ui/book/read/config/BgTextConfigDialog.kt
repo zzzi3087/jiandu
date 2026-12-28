@@ -26,11 +26,13 @@ import io.legado.app.databinding.ItemBgImageBinding
 import io.legado.app.help.DefaultData
 import io.legado.app.help.book.isImage
 import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.help.config.ThemeConfig
 import io.legado.app.help.http.newCallResponseBody
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.selector
+import io.legado.app.lib.theme.PaperTheme
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.getSecondaryTextColor
@@ -132,11 +134,12 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         ReadBookConfig.save()
+        ThemeConfig.syncFromReadConfig(requireContext(), ReadBookConfig.durConfig, recreate = true)
         (activity as ReadBookActivity).bottomDialog--
     }
 
     private fun initView() = binding.run {
-        val bg = requireContext().bottomBackground
+        val bg = PaperTheme.sheetSurfaceColor(requireContext())
         val isLight = ColorUtils.isColorLight(bg)
         primaryTextColor = requireContext().getPrimaryTextColor(isLight)
         secondaryTextColor = requireContext().getSecondaryTextColor(isLight)
@@ -224,6 +227,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                     alertBinding.editView.text?.toString()?.let {
                         binding.tvName.text = it
                         ReadBookConfig.durConfig.name = it
+                        ThemeConfig.syncFromReadConfig(requireContext(), ReadBookConfig.durConfig, recreate = false)
                     }
                 }
                 cancelButton()
@@ -235,6 +239,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
             context?.selector("选择预设布局", layoutNames) { _, i ->
                 if (i >= 0) {
                     ReadBookConfig.durConfig = defaultConfigs[i].copy()
+                    ThemeConfig.syncFromReadConfig(requireContext(), ReadBookConfig.durConfig, recreate = true)
                     initData()
                     postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5, 13))
                 }

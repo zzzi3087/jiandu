@@ -29,7 +29,10 @@ import io.legado.app.databinding.DialogEditTextBinding
 import io.legado.app.databinding.DialogTocRegexBinding
 import io.legado.app.databinding.ItemTocRegexBinding
 import io.legado.app.lib.dialogs.alert
+import io.legado.app.lib.theme.PaperTheme
 import io.legado.app.lib.theme.backgroundColor
+import io.legado.app.lib.theme.getPrimaryTextColor
+import io.legado.app.lib.theme.getSecondaryTextColor
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.model.localBook.TextFile
 import io.legado.app.ui.association.ImportTxtTocRuleDialog
@@ -38,6 +41,7 @@ import io.legado.app.ui.qrcode.QrCodeResult
 import io.legado.app.ui.widget.recycler.ItemTouchCallback
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.ACache
+import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.getCompatColor
@@ -108,7 +112,10 @@ class TxtTocRuleDialog() : BaseDialogFragment(R.layout.dialog_toc_regex),
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        val headerInk = requireContext().getCompatColor(R.color.headerText)
+        val surface = PaperTheme.sheetSurfaceColor(requireContext())
+        val isLight = ColorUtils.isColorLight(surface)
+        val headerInk = requireContext().getSecondaryTextColor(isLight)
+        (view.background?.mutate() as? android.graphics.drawable.GradientDrawable)?.setColor(surface)
         binding.toolBar.setBackgroundColor(Color.TRANSPARENT)
         binding.toolBar.setTitleTextColor(headerInk)
         durRegex = arguments?.getString("tocRegex")
@@ -116,9 +123,11 @@ class TxtTocRuleDialog() : BaseDialogFragment(R.layout.dialog_toc_regex),
         binding.toolBar.overflowIcon = requireContext().getCompatDrawable(R.drawable.ic_more_horiz)?.mutate()?.apply {
             setTint(headerInk)
         }
+        binding.toolBar.popupTheme = if (isLight) R.style.AppTheme_PaperPopupLight else R.style.AppTheme_PaperPopupDark
         binding.toolBar.inflateMenu(R.menu.txt_toc_rule)
         binding.toolBar.menu.applyTint(requireContext())
         binding.toolBar.setOnMenuItemClickListener(this)
+        binding.tvCancel.setTextColor(headerInk)
         initView()
         initData()
     }

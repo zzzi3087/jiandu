@@ -49,6 +49,7 @@ import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ReadTipConfig
+import io.legado.app.help.config.ThemeConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.getSourceType
 import io.legado.app.help.storage.Backup
@@ -1227,7 +1228,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         ReadBook.book?.let { book ->
             tocActivity.launch {
                 putExtra("bookUrl", book.bookUrl)
-                putExtra("initialTab", 1)
+                putExtra("initialTab", 2)
             }
         }
     }
@@ -1237,9 +1238,12 @@ class ReadBookActivity : BaseReadBookActivity(),
      */
     override fun openSearchActivity(searchWord: String?) {
         val book = ReadBook.book ?: return
-        searchContentActivity.launch {
+        tocActivity.launch {
             putExtra("bookUrl", book.bookUrl)
-            putExtra("searchWord", searchWord)
+            putExtra("initialTab", 1)
+            if (!searchWord.isNullOrBlank()) {
+                putExtra("searchWord", searchWord)
+            }
             putExtra("searchResultIndex", viewModel.searchResultIndex)
             viewModel.searchResultList?.firstOrNull()?.let {
                 if (it.query == viewModel.searchContentQuery) {
@@ -1558,6 +1562,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         when (dialogId) {
             TEXT_COLOR -> {
                 setCurTextColor(color)
+                ThemeConfig.syncFromReadConfig(this, ReadBookConfig.durConfig, recreate = true)
                 postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6, 9, 11))
                 if (AppConfig.readBarStyleFollowPage) {
                     postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
@@ -1566,6 +1571,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
             TEXT_ACCENT_COLOR -> {
                 setCurTextAccentColor(color)
+                ThemeConfig.syncFromReadConfig(this, ReadBookConfig.durConfig, recreate = true)
                 postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6, 9, 11))
                 if (AppConfig.readBarStyleFollowPage) {
                     postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
@@ -1574,6 +1580,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
             BG_COLOR -> {
                 setCurBg(0, "#${color.hexString}")
+                ThemeConfig.syncFromReadConfig(this, ReadBookConfig.durConfig, recreate = true)
                 postEvent(EventBus.UP_CONFIG, arrayListOf(1))
                 if (AppConfig.readBarStyleFollowPage) {
                     postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)

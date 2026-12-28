@@ -14,6 +14,7 @@ import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.databinding.ItemBookmarkBinding
 import io.legado.app.help.config.AppConfig
+import io.legado.app.lib.theme.PaperTheme
 import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.lib.theme.secondaryTextColor
 import io.legado.app.model.ReadBookPages
@@ -81,7 +82,7 @@ class BookmarkAdapter(context: Context, val callback: Callback) :
         val percent = ReadBookPages.bookPercent(bookUrl, item.chapterIndex, item.chapterPos)
         val primaryInk = context.primaryTextColor
         val secondaryInk = context.secondaryTextColor
-        binding.contentLayout.setBackgroundColor(context.getCompatColor(R.color.background))
+        binding.contentLayout.setBackgroundColor(PaperTheme.sheetSurfaceColor(context))
         binding.contentLayout.animate().cancel()
         if (openedBookmarkTime == item.time) {
             binding.contentLayout.translationX = -deleteWidthPx

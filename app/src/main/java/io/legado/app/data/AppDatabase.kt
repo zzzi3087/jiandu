@@ -52,6 +52,8 @@ import io.legado.app.data.entities.SearchBook
 import io.legado.app.data.entities.SearchKeyword
 import io.legado.app.data.entities.Server
 import io.legado.app.data.entities.TxtTocRule
+import io.legado.app.utils.getPrefBoolean
+import io.legado.app.utils.putPrefBoolean
 import io.legado.app.help.DefaultData
 import org.intellij.lang.annotations.Language
 import splitties.init.appCtx
@@ -256,6 +258,32 @@ abstract class AppDatabase : RoomDatabase() {
                             )
                         }
                     }
+                }
+                if (!appCtx.getPrefBoolean("initQuoteReplaceRules", false)) {
+                    val baseId = 9000000000001L
+                    val quoteRules = listOf(
+                        Triple("中文左双引号转直角引号", "“", "「"),
+                        Triple("中文右双引号转直角引号", "”", "」"),
+                        Triple("中文左单引号转直角引号", "‘", "『"),
+                        Triple("中文右单引号转直角引号", "’", "』")
+                    )
+                    quoteRules.forEachIndexed { idx, (name, pattern, replacement) ->
+                        val values = ContentValues().apply {
+                            put("id", baseId + idx)
+                            put("name", name)
+                            put("group", "内置")
+                            put("pattern", pattern)
+                            put("replacement", replacement)
+                            put("scopeTitle", 1)
+                            put("scopeContent", 1)
+                            put("isEnabled", 1)
+                            put("isRegex", 0)
+                            put("timeoutMillisecond", 3000L)
+                            put("sortOrder", idx)
+                        }
+                        db.insert("replace_rules", SQLiteDatabase.CONFLICT_IGNORE, values)
+                    }
+                    appCtx.putPrefBoolean("initQuoteReplaceRules", true)
                 }
             }
         }

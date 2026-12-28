@@ -118,9 +118,12 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
                     it.entryValues = styleValues
                     it.setOnPreferenceChangeListener { _, _ ->
                         view?.post {
-                            if (ReadBookConfig.syncSystemStyle()) {
-                                ThemeConfig.applyDayNight(requireContext())
-                            }
+                            ReadBookConfig.syncSystemStyle()
+                            ThemeConfig.syncFromReadConfig(
+                                requireContext(),
+                                ReadBookConfig.durConfig,
+                                recreate = true
+                            )
                         }
                         true
                     }

@@ -18,6 +18,7 @@ import io.legado.app.databinding.DialogReadBookStyleBinding
 import io.legado.app.databinding.ItemReadStyleBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.help.config.ThemeConfig
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.theme.PaperTheme
 import io.legado.app.lib.theme.backgroundColor
@@ -189,6 +190,7 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         val oldIndex = ReadBookConfig.styleSelect
         if (index != oldIndex) {
             ReadBookConfig.styleSelect = index
+            ThemeConfig.syncFromReadConfig(requireContext(), ReadBookConfig.durConfig, recreate = true)
             upView()
             styleAdapter.notifyItemChanged(oldIndex)
             styleAdapter.notifyItemChanged(index)
@@ -209,7 +211,7 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     private fun upPalette() = binding.run {
         if (AppConfig.isEInkMode) return@run
         val surfaceContext = PaperTheme.menuContext(requireActivity())
-        val surface = surfaceContext.bottomBackground
+        val surface = PaperTheme.sheetSurfaceColor(surfaceContext)
         (activity as? ReadBookActivity)?.upNavigationBarColor()
         dialog?.window?.setNavigationBarColorAuto(surface)
         val ink = surfaceContext.getPrimaryTextColor(ColorUtils.isColorLight(surface))

@@ -30,6 +30,7 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.PaperTheme
 import io.legado.app.lib.theme.Selector
 import io.legado.app.lib.theme.accentColor
+import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.buttonDisabledColor
 import io.legado.app.lib.theme.getPrimaryTextColor
@@ -91,11 +92,12 @@ class ReadMenu @JvmOverloads constructor(
     private val immersiveMenu: Boolean
         get() = AppConfig.readBarStyleFollowPage && ReadBookConfig.durConfig.curBgType() == 0
     private var bgColor: Int = if (immersiveMenu) {
-        kotlin.runCatching {
+        val pageBg = kotlin.runCatching {
             ReadBookConfig.durConfig.curBgStr().toColorInt()
         }.getOrDefault(context.bottomBackground)
+        PaperTheme.menuSurfaceColor(pageBg, 232)
     } else {
-        context.bottomBackground
+        PaperTheme.menuSurfaceColor(context.backgroundColor, 232)
     }
     private var textColor: Int = if (immersiveMenu) {
         ReadBookConfig.durConfig.curTextColor()
@@ -104,8 +106,8 @@ class ReadMenu @JvmOverloads constructor(
     }
 
     private var bottomBackgroundList: ColorStateList = Selector.colorBuild()
-        .setDefaultColor(bgColor)
-        .setPressedColor(ColorUtils.darkenColor(bgColor))
+        .setDefaultColor(android.graphics.Color.TRANSPARENT)
+        .setPressedColor(ColorUtils.adjustAlpha(textColor, 0.12f))
         .create()
     private var onMenuOutEnd: (() -> Unit)? = null
     private val showBrightnessView
@@ -180,7 +182,7 @@ class ReadMenu @JvmOverloads constructor(
     private fun initView(reset: Boolean = false) = binding.run {
         titleBar.titleStartAligned = true
         (titleBar.toolbar as? com.google.android.material.appbar.MaterialToolbar)?.isTitleCentered = false
-        if (PaperTheme.isDefaultPalette(context)) {
+        if (!AppConfig.isEInkMode) {
             titleBar.toolbar.popupTheme = if (ColorUtils.isColorLight(bgColor)) {
                 R.style.AppTheme_PaperPopupLight
             } else {
@@ -274,11 +276,12 @@ class ReadMenu @JvmOverloads constructor(
 
     private fun upColorConfig() {
         bgColor = if (immersiveMenu) {
-            kotlin.runCatching {
+            val pageBg = kotlin.runCatching {
                 ReadBookConfig.durConfig.curBgStr().toColorInt()
             }.getOrDefault(context.bottomBackground)
+            PaperTheme.menuSurfaceColor(pageBg, 232)
         } else {
-            context.bottomBackground
+            PaperTheme.menuSurfaceColor(context.backgroundColor, 232)
         }
         textColor = if (immersiveMenu) {
             ReadBookConfig.durConfig.curTextColor()
@@ -286,8 +289,8 @@ class ReadMenu @JvmOverloads constructor(
             context.getPrimaryTextColor(ColorUtils.isColorLight(bgColor))
         }
         bottomBackgroundList = Selector.colorBuild()
-            .setDefaultColor(bgColor)
-            .setPressedColor(ColorUtils.darkenColor(bgColor))
+            .setDefaultColor(android.graphics.Color.TRANSPARENT)
+            .setPressedColor(ColorUtils.adjustAlpha(textColor, 0.12f))
             .create()
     }
 
