@@ -275,7 +275,7 @@ abstract class AppDatabase : RoomDatabase() {
                                 (id, name, `group`, pattern, replacement, scopeTitle, scopeContent, isEnabled, isRegex, timeoutMillisecond, sortOrder)
                                 VALUES (?, ?, ?, ?, ?, 1, 1, 1, 0, 3000, ?)
                                 """.trimIndent(),
-                                arrayOf(baseId + idx, name, "内置", pattern, replacement, idx)
+                                arrayOf<Any>(baseId + idx, name, "内置", pattern, replacement, idx)
                             )
                         }
                         appCtx.putPrefBoolean("initQuoteReplaceRules", true)
