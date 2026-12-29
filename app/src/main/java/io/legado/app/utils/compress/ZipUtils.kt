@@ -249,7 +249,10 @@ object ZipUtils {
         while (zipInputStream.nextEntry.also { entry = it } != null) {
             val entryName = entry!!.name
             val entryFile = File(dir, entryName)
-            if (!entryFile.canonicalPath.startsWith(dir.canonicalPath)) {
+            val dirCanonical = dir.canonicalPath
+            val dirPrefix = dirCanonical.trimEnd(File.separatorChar) + File.separator
+            val entryCanonical = entryFile.canonicalPath
+            if (entryCanonical != dirCanonical && !entryCanonical.startsWith(dirPrefix)) {
                 throw SecurityException("压缩文件只能解压到指定路径")
             }
             if (entry.isDirectory) {

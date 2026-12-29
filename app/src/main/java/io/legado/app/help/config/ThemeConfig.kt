@@ -103,6 +103,7 @@ object ThemeConfig {
         val isLight = ColorUtils.isColorLight(bgColor)
         val surfaceColor = PaperTheme.menuSurfaceColor(bgColor, 255)
         val themeName = config.name.ifBlank { "自定义" }
+        val existing = configList.firstOrNull { it.themeName == themeName }
         val themeConfig = Config(
             themeName = themeName,
             isNightTheme = !isLight,
@@ -110,9 +111,9 @@ object ThemeConfig {
             accentColor = "#${ColorUtils.withAlpha(accentColor, 1f).hexString}",
             backgroundColor = "#${ColorUtils.withAlpha(bgColor, 1f).hexString}",
             bottomBackground = "#${ColorUtils.withAlpha(surfaceColor, 1f).hexString}",
-            transparentNavBar = false,
-            backgroundImgPath = null,
-            backgroundImgBlur = 0
+            transparentNavBar = existing?.transparentNavBar ?: false,
+            backgroundImgPath = existing?.backgroundImgPath,
+            backgroundImgBlur = existing?.backgroundImgBlur ?: 0
         )
         addConfig(themeConfig)
         val pColor = ColorUtils.withAlpha(bgColor, 1f)

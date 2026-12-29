@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.searchContent
 
 import android.text.Spanned
+import android.text.TextUtils
 import androidx.core.text.HtmlCompat
 import io.legado.app.help.config.AppConfig
 
@@ -84,19 +85,21 @@ data class SearchResult(
     ): Spanned {
         val prefix = if (resultTextCutStart) "…" else ""
         val suffix = if (resultTextCutEnd) "…" else ""
-        val left = leftString.normalizeSnippet()
-        val right = rightString.normalizeSnippet()
+        val left = TextUtils.htmlEncode(leftString.normalizeSnippet())
+        val matched = TextUtils.htmlEncode(matchedText)
+        val right = TextUtils.htmlEncode(rightString.normalizeSnippet())
+        val safeTitle = TextUtils.htmlEncode(chapterTitle)
         // 检查是否为墨水屏模式
         val html = if (AppConfig.isEInkMode) {
             // 墨水屏模式：使用下划线
             buildString {
                 if (includeChapterTitle) {
-                    append("<u>${chapterTitle}</u>")
+                    append("<u>${safeTitle}</u>")
                     append("<br>")
                 }
                 append(prefix)
                 append(left)
-                append("<u>${matchedText}</u>")
+                append("<u>${matched}</u>")
                 append(right)
                 append(suffix)
             }
@@ -104,11 +107,11 @@ data class SearchResult(
             // 普通模式：使用颜色
             buildString {
                 if (includeChapterTitle) {
-                    append(chapterTitle.colorTextForHtml(accentColor))
+                    append(safeTitle.colorTextForHtml(accentColor))
                     append("<br>")
                 }
                 append((prefix + left).colorTextForHtml(textColor))
-                append(matchedText.colorTextForHtml(accentColor))
+                append(matched.colorTextForHtml(accentColor))
                 append((right + suffix).colorTextForHtml(textColor))
             }
         }
@@ -116,7 +119,7 @@ data class SearchResult(
     }
 
     private fun getNormalHtml(textColor: String): Spanned {
-        val text = resultText.normalizeSnippet()
+        val text = TextUtils.htmlEncode(resultText.normalizeSnippet())
         val html = if (AppConfig.isEInkMode) {
             text
         } else {

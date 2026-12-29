@@ -246,7 +246,14 @@ object ChapterProvider {
         textView.setLineSpacing(targetPitch - naturalPitch, 1f)
     }
 
+    private var lastPitchKey: Triple<Typeface?, Float, Float>? = null
+    private var lastNaturalPitch: Float = 0f
+
     private fun measureNaturalLinePitch(textView: TextView): Float {
+        val key = Triple(textView.typeface, textView.paint.textSize, textView.letterSpacing)
+        if (key == lastPitchKey && lastNaturalPitch > 0f) {
+            return lastNaturalPitch
+        }
         val sample = "国\n国"
         val width = (textView.paint.measureText("国") * 4).toInt().coerceAtLeast(100)
         val layout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -262,11 +269,14 @@ object ChapterProvider {
         } else {
             StaticLayout(sample, textView.paint, width, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false)
         }
-        return if (layout.lineCount >= 2) {
+        val pitch = if (layout.lineCount >= 2) {
             (layout.getLineBaseline(1) - layout.getLineBaseline(0)).toFloat()
         } else {
             textView.paint.textHeight
         }
+        lastPitchKey = key
+        lastNaturalPitch = pitch
+        return pitch
     }
 
     private fun getTypeface(fontPath: String): Typeface? {

@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.AnimationUtils
+import androidx.recyclerview.widget.RecyclerView
 import io.legado.app.R
 import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
@@ -125,7 +126,9 @@ class BookmarkAdapter(context: Context, val callback: Callback) :
             copy.recycle()
         }
         binding.contentLayout.setOnTouchListener { v, event ->
-            val item = getItem(holder.layoutPosition) ?: return@setOnTouchListener false
+            val pos = holder.bindingAdapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnTouchListener false
+            val item = getItem(pos) ?: return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     v.animate().cancel()
@@ -209,7 +212,9 @@ class BookmarkAdapter(context: Context, val callback: Callback) :
                 closeOpened(animate = true)
                 return@setOnClickListener
             }
-            getItem(holder.layoutPosition)?.let { bookmark ->
+            val pos = holder.bindingAdapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+            getItem(pos)?.let { bookmark ->
                 callback.onClick(bookmark)
             }
         }
@@ -218,13 +223,17 @@ class BookmarkAdapter(context: Context, val callback: Callback) :
                 closeOpened(animate = true)
                 return@setOnLongClickListener true
             }
-            getItem(holder.layoutPosition)?.let { bookmark ->
-                callback.onLongClick(bookmark, holder.layoutPosition)
+            val pos = holder.bindingAdapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnLongClickListener false
+            getItem(pos)?.let { bookmark ->
+                callback.onLongClick(bookmark, pos)
             }
             true
         }
         binding.btnDelete.setOnClickListener {
-            getItem(holder.layoutPosition)?.let { bookmark ->
+            val pos = holder.bindingAdapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+            getItem(pos)?.let { bookmark ->
                 closeOpened(animate = false)
                 callback.onDelete(bookmark)
             }

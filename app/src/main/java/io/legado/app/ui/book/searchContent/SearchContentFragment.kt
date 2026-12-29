@@ -27,6 +27,7 @@ import io.legado.app.utils.postEvent
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 import io.legado.app.utils.visible
 import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -70,7 +71,7 @@ class SearchContentFragment :
             searchJob?.cancel()
         }
         ReadBookPages.prepare()
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             ReadBookPages.state.collect {
                 if (it.index != null) {
                     adapter.notifyItemRangeChanged(0, adapter.itemCount, true)
@@ -118,7 +119,7 @@ class SearchContentFragment :
     }
 
     private fun initCacheFileNames(book: Book) {
-        initJob = lifecycleScope.launch {
+        initJob = viewLifecycleOwner.lifecycleScope.launch {
             withContext(IO) {
                 viewModel.cacheChapterNames.addAll(BookHelp.getChapterFiles(book))
             }
@@ -131,7 +132,6 @@ class SearchContentFragment :
             viewModel.book?.bookUrl?.let { bookUrl ->
                 if (book.bookUrl == bookUrl) {
                     viewModel.cacheChapterNames.add(chapter.getFileName())
-                    adapter.notifyItemChanged(chapter.index, true)
                 }
             }
         }
@@ -154,7 +154,7 @@ class SearchContentFragment :
         binding.refreshProgressBar.visible()
         binding.refreshProgressBar.isAutoLoading = true
         binding.fbStop.visible()
-        searchJob = lifecycleScope.launch(IO) {
+        searchJob = viewLifecycleOwner.lifecycleScope.launch(IO) {
             initJob?.join()
             kotlin.runCatching {
                 appDb.bookChapterDao.getChapterList(viewModel.bookUrl).forEach { bookChapter ->
@@ -168,8 +168,8 @@ class SearchContentFragment :
                     }
                     ensureActive()
                     if (searchResults.isNotEmpty()) {
-                        viewModel.searchResultList.addAll(searchResults)
-                        binding.tvCurrentSearchInfo.post {
+                        withContext(Main) {
+                            viewModel.searchResultList.addAll(searchResults)
                             binding.llSearchBaseInfo.visibility = View.VISIBLE
                             binding.tvCurrentSearchInfo.text =
                                 getString(R.string.search_content_size) + ": ${viewModel.searchResultCounts}"
@@ -180,20 +180,21 @@ class SearchContentFragment :
                 if (viewModel.searchResultCounts == 0) {
                     val noSearchResult =
                         SearchResult(resultText = getString(R.string.search_content_empty))
-                    binding.tvCurrentSearchInfo.post {
+                    withContext(Main) {
                         adapter.addItem(noSearchResult)
                     }
                 }
+                val snapshot = withContext(Main) { viewModel.searchResultList.toList() }
                 SearchContentViewModel.saveCache(
                     viewModel.bookUrl,
                     trimmed,
-                    viewModel.searchResultList,
+                    snapshot,
                     viewModel.searchResultCounts
                 )
             }.onFailure {
                 AppLog.put("全文搜索出错\n${it.localizedMessage}", it)
             }
-            binding.tvCurrentSearchInfo.post {
+            withContext(Main) {
                 binding.fbStop.invisible()
                 binding.refreshProgressBar.isAutoLoading = false
                 binding.refreshProgressBar.gone()

@@ -89,6 +89,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
     private val adapter by lazy { BgAdapter(requireContext(), secondaryTextColor) }
     private var primaryTextColor = 0
     private var secondaryTextColor = 0
+    private var initialThemeSnapshot: String? = null
     private val importFormNet = "网络导入"
     private val selectBgImage = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { uri ->
@@ -125,7 +126,8 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        (activity as ReadBookActivity).bottomDialog++
+        (activity as? ReadBookActivity)?.let { it.bottomDialog++ }
+        initialThemeSnapshot = currentThemeSnapshot()
         initView()
         initData()
         initEvent()
@@ -134,8 +136,16 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         ReadBookConfig.save()
-        ThemeConfig.syncFromReadConfig(requireContext(), ReadBookConfig.durConfig, recreate = true)
-        (activity as ReadBookActivity).bottomDialog--
+        if (currentThemeSnapshot() != initialThemeSnapshot) {
+            context?.let { ctx ->
+                ThemeConfig.syncFromReadConfig(ctx, ReadBookConfig.durConfig, recreate = true)
+            }
+        }
+        (activity as? ReadBookActivity)?.let { it.bottomDialog-- }
+    }
+
+    private fun currentThemeSnapshot(): String = ReadBookConfig.durConfig.let {
+        "${it.name}|${it.curBgType()}|${it.curBgStr()}|${it.curTextColor()}|${it.curTextAccentColor()}"
     }
 
     private fun initView() = binding.run {
