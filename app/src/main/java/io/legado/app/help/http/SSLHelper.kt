@@ -14,6 +14,7 @@ import java.security.SecureRandom
 import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import java.util.Locale
 import javax.net.ssl.*
 
 @Suppress("unused")
@@ -62,12 +63,64 @@ object SSLHelper {
         }
     }
 
+    private val strictTlsHosts = setOf("api.deepseek.com")
+
+    private val defaultTrustManager: X509TrustManager? by lazy {
+        runCatching {
+            val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+            tmf.init(null as KeyStore?)
+            tmf.trustManagers.filterIsInstance<X509TrustManager>().firstOrNull()
+        }.getOrNull()
+    }
+
+    private val defaultHostnameVerifier: HostnameVerifier by lazy {
+        HttpsURLConnection.getDefaultHostnameVerifier()
+    }
+
+    private fun resolveAuthType(session: SSLSession, cert: X509Certificate): String {
+        val suite = session.cipherSuite ?: ""
+        return when {
+            "ECDHE_ECDSA" in suite -> "ECDHE_ECDSA"
+            "ECDHE_RSA" in suite -> "ECDHE_RSA"
+            "DHE_RSA" in suite -> "DHE_RSA"
+            "RSA" in suite -> "RSA"
+            cert.publicKey.algorithm.equals("EC", ignoreCase = true) -> "ECDHE_ECDSA"
+            else -> "RSA"
+        }
+    }
+
+    private fun verifyStrictTls(hostname: String, session: SSLSession): Boolean {
+        return try {
+            if (!defaultHostnameVerifier.verify(hostname, session)) return false
+            val trustManager = defaultTrustManager ?: return false
+            val chain = session.peerCertificates
+                ?.filterIsInstance<X509Certificate>()
+                ?.toTypedArray()
+                ?: return false
+            if (chain.isEmpty()) return false
+            trustManager.checkServerTrusted(chain, resolveAuthType(session, chain[0]))
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     /**
      * 此类是用于主机名验证的基接口。 在握手期间，如果 URL 的主机名和服务器的标识主机名不匹配，
      * 则验证机制可以回调此接口的实现程序来确定是否应该允许此连接。策略可以是基于证书的或依赖于其他验证方案。
      * 当验证 URL 主机名使用的默认规则失败时使用这些回调。如果主机名是可接受的，则返回 true
+     *
+     * 对 strictTlsHosts（如 api.deepseek.com）强制执行系统默认证书链与主机名校验，
+     * 防止携带 API Key 等凭据的敏感请求遭到中间人攻击；其余域名维持兼容。
      */
-    val unsafeHostnameVerifier: HostnameVerifier = HostnameVerifier { _, _ -> true }
+    val unsafeHostnameVerifier: HostnameVerifier = HostnameVerifier { hostname, session ->
+        val normalized = hostname?.trimEnd('.')?.lowercase(Locale.ROOT)
+        if (normalized != null && normalized in strictTlsHosts) {
+            session != null && verifyStrictTls(normalized, session)
+        } else {
+            true
+        }
+    }
 
     class SSLParams {
         lateinit var sSLSocketFactory: SSLSocketFactory
